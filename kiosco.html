@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Grupo QTC Perú — Kiosco Inteligente de Atención</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="./config.js"></script>
+  <style>
+    :root {
+      --qtc-purple: #8b2fc9; --qtc-orange: #ff5e14; --qtc-gold: #ffbe0b;
+      --qtc-cyan: #00e5ff; --qtc-emerald: #10b981;
+
+      --bg: #050814;
+      --bg-grad:
+        radial-gradient(circle at 12% 18%, rgba(139, 47, 201, 0.24), transparent 44%),
+        radial-gradient(circle at 88% 82%, rgba(255, 94, 20, 0.20), transparent 46%),
+        radial-gradient(circle at 82% 16%, rgba(0, 229, 255, 0.12), transparent 36%),
+        linear-gradient(180deg, #060a18 0%, #050814 100%);
+      --grid-line: rgba(148, 163, 184, 0.055);
+      --topbar-bg: rgba(7, 11, 24, 0.80);
+      --surface: rgba(14, 21, 42, 0.74);
+      --surface-2: rgba(26, 38, 70, 0.82);
+      --modal-bg: #0b1224; --modal-head: #111b34; --input-bg: #16213d;
+      --display-bg: rgba(5, 8, 20, 0.92); --pill-bg: rgba(15, 23, 42, 0.78);
+      --border: rgba(148, 163, 184, 0.22); --text: #f8fafc; --text-soft: #cbd5e1; --muted: #94a3b8;
+      --chip-bg: rgba(139, 47, 201, 0.16); --chip-text: #e9d5ff;
+      --key-bg: rgba(24, 34, 64, 0.9); --key-fn-bg: rgba(15, 23, 42, 0.94); --key-text: #ffffff;
+      --action-bg: rgba(13, 20, 40, 0.74); --action-desc: #dbeafe; --holo-bg: rgba(7, 12, 28, 0.68);
+      --spec-bg: rgba(15, 23, 42, 0.65); --warning: #f59e0b; --danger: #ef4444;
+    }
+
+    body.theme-day {
+      --bg: #eef3fb;
+      --bg-grad:
+        radial-gradient(circle at 12% 14%, rgba(139, 47, 201, 0.14), transparent 44%),
+        radial-gradient(circle at 88% 86%, rgba(255, 94, 20, 0.14), transparent 46%),
+        radial-gradient(circle at 84% 12%, rgba(255, 190, 11, 0.15), transparent 36%),
+        linear-gradient(180deg, #f8faff 0%, #eaf0f9 100%);
+      --grid-line: rgba(100, 116, 139, 0.085);
+      --topbar-bg: rgba(255, 255, 255, 0.86);
+      --surface: rgba(255, 255, 255, 0.88); --surface-2: rgba(241, 245, 249, 0.95);
+      --modal-bg: #ffffff; --modal-head: #f1f5f9; --input-bg: #f8fafc;
+      --display-bg: #ffffff; --pill-bg: rgba(255, 255, 255, 0.92);
+      --border: rgba(15, 23, 42, 0.14); --text: #0f172a; --text-soft: #334155; --muted: #64748b;
+      --chip-bg: rgba(139, 47, 201, 0.10); --chip-text: #7e22ce;
+      --key-bg: #ffffff; --key-fn-bg: #e2e8f0; --key-text: #0f172a;
+      --action-bg: rgba(255, 255, 255, 0.88); --action-desc: #334155; --holo-bg: rgba(248, 250, 252, 0.95);
+      --spec-bg: rgba(255, 255, 255, 0.82);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; background: var(--bg); color: var(--text);
+      font-family: "Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden; touch-action: manipulation;
+    }
+    body.locked-mode { user-select: none; -webkit-user-select: none; }
+
+    .stage-root { position: fixed; inset: 0; width: 100vw; height: 100vh; overflow: hidden; background: var(--bg); }
+    body.rot-90 .stage-root { top: 50%; left: 50%; right: auto; bottom: auto; width: 100vh; height: 100vw; transform: translate(-50%, -50%) rotate(90deg); }
+    body.rot-270 .stage-root { top: 50%; left: 50%; right: auto; bottom: auto; width: 100vh; height: 100vw; transform: translate(-50%, -50%) rotate(-90deg); }
+
+    .cyber-bg { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: var(--bg-grad); }
+    .cyber-grid {
+      position: absolute; inset: -40px;
+      background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+      background-size: 56px 56px; mask-image: radial-gradient(circle at center, rgba(0,0,0,0.85) 20%, transparent 84%);
+      -webkit-mask-image: radial-gradient(circle at center, rgba(0,0,0,0.85) 20%, transparent 84%);
+      animation: gridDrift 28s linear infinite;
+    }
+    @keyframes gridDrift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(56px, 56px, 0); } }
+    .cyber-orb { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.30; animation: orbFloat 14s ease-in-out infinite alternate; }
+    body.theme-day .cyber-orb { opacity: 0.16; }
+    .orb-1 { width: 420px; height: 420px; background: var(--qtc-purple); top: -120px; left: -100px; }
+    .orb-2 { width: 380px; height: 380px; background: var(--qtc-orange); bottom: -130px; right: -80px; animation-delay: -6s; }
+    .orb-3 { width: 260px; height: 260px; background: var(--qtc-gold); top: 42%; left: 48%; opacity: 0.12; animation-duration: 19s; }
+    @keyframes orbFloat { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(35px, -25px) scale(1.12); } }
+    .scanline {
+      position: absolute; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.35), rgba(255, 190, 11, 0.35), transparent);
+      animation: scanMove 9s linear infinite; opacity: 0.5;
+    }
+    @keyframes scanMove { 0% { top: -5%; } 100% { top: 105%; } }
+
+    .app { position: relative; z-index: 2; display: flex; flex-direction: column; width: 100%; height: 100%; }
+
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; padding: 12px 24px;
+      background: var(--topbar-bg); border-bottom: 1px solid var(--border); backdrop-filter: blur(18px);
+      gap: 14px; flex-shrink: 0; position: relative;
+    }
+    .topbar::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: linear-gradient(90deg, var(--qtc-purple), var(--qtc-orange), var(--qtc-gold), transparent 85%); opacity: 0.8; }
+    .brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .logo-pill {
+      background: #ffffff; padding: 6px 13px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+      height: 48px; min-width: 104px; flex-shrink: 0; box-shadow: 0 4px 18px rgba(139, 47, 201, 0.22); border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    .logo-pill img { height: 36px; width: auto; object-fit: contain; display: block; }
+    .logo-svg-fallback { display: none; align-items: center; gap: 4px; font-weight: 900; font-size: 20px; }
+    .brand-info { display: flex; flex-direction: column; min-width: 0; }
+    .brand-title { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .live-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--qtc-emerald); box-shadow: 0 0 10px var(--qtc-emerald); flex-shrink: 0; animation: pulseDot 2s infinite; }
+    @keyframes pulseDot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.45); opacity: 0.55; } }
+    .brand-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .topbar-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .info-pill { display: flex; align-items: center; gap: 7px; background: var(--pill-bg); border: 1px solid var(--border); padding: 8px 13px; border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--text); }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .lock-btn { position: relative; width: 46px; height: 46px; border-radius: 14px; background: var(--pill-bg); border: 1px solid var(--border); color: var(--text); font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; touch-action: none; user-select: none; }
+    .lock-btn.unlocked { border-color: var(--warning); background: rgba(245, 158, 11, 0.22); }
+
+    .notice-bar {
+      background: linear-gradient(90deg, rgba(139, 47, 201, 0.26), rgba(255, 94, 20, 0.28), rgba(255, 190, 11, 0.24));
+      border-bottom: 1px solid rgba(255, 190, 11, 0.5); padding: 10px 22px; text-align: center;
+      font-size: 16px; font-weight: 700; color: #fef3c7; display: none; flex-shrink: 0;
+    }
+    body.theme-day .notice-bar { color: #7c2d12; background: linear-gradient(90deg, #f3e8ff, #ffedd5, #fef9c3); }
+    .notice-bar.show { display: block; }
+
+    .main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px 26px; overflow-y: auto; position: relative; }
+    .screen { display: none; width: 100%; max-width: 1200px; }
+    .screen.active { display: flex; flex-direction: column; justify-content: center; animation: screenIn 0.26s ease; }
+    @keyframes screenIn { from { opacity: 0; transform: translateY(12px) scale(0.988); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+    .home-header { text-align: center; margin-bottom: 24px; }
+    .tech-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px; border-radius: 999px; background: var(--chip-bg); border: 1px solid rgba(168, 85, 247, 0.38); color: var(--chip-text); font-size: 12.5px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 12px; }
+    .home-header h1 { font-size: clamp(28px, 4vw, 48px); margin: 0 0 8px; font-weight: 900; line-height: 1.08; }
+    .grad-qtc { background: linear-gradient(90deg, #9333ea 0%, #ff5e14 52%, #eab308 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .home-header p { font-size: clamp(16px, 2vw, 21px); color: var(--text-soft); margin: 0; }
+
+    .home-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px; width: 100%; }
+    .big-action {
+      position: relative; overflow: hidden; border-radius: 30px; padding: 36px 26px 32px; cursor: pointer; text-align: center; color: var(--text);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+      background: var(--action-bg); backdrop-filter: blur(20px); border: 2px solid var(--border);
+      transition: transform 0.14s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .big-action::before { content: ""; position: absolute; inset: 0; opacity: 0.20; pointer-events: none; }
+    body.theme-day .big-action::before { opacity: 0.12; }
+    .big-action::after { content: ""; position: absolute; top: -50%; left: -75%; width: 45%; height: 200%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.16), transparent); transform: rotate(22deg); animation: sheen 7s ease-in-out infinite; pointer-events: none; }
+    @keyframes sheen { 0%, 62% { left: -75%; } 100% { left: 145%; } }
+    .big-action:active { transform: scale(0.975); }
+
+    .hud-corner { position: absolute; width: 18px; height: 18px; pointer-events: none; opacity: 0.8; }
+    .hc-tl { top: 14px; left: 14px; border-top: 2.5px solid currentColor; border-left: 2.5px solid currentColor; border-top-left-radius: 6px; }
+    .hc-tr { top: 14px; right: 14px; border-top: 2.5px solid currentColor; border-right: 2.5px solid currentColor; border-top-right-radius: 6px; }
+    .hc-bl { bottom: 14px; left: 14px; border-bottom: 2.5px solid currentColor; border-left: 2.5px solid currentColor; border-bottom-left-radius: 6px; }
+    .hc-br { bottom: 14px; right: 14px; border-bottom: 2.5px solid currentColor; border-right: 2.5px solid currentColor; border-bottom-right-radius: 6px; }
+
+    .big-action.ingreso { border-color: rgba(147, 51, 234, 0.55); box-shadow: 0 20px 50px rgba(109, 40, 217, 0.22); }
+    .big-action.ingreso::before { background: radial-gradient(circle at 50% 0%, rgba(168, 85, 247, 0.85), rgba(37, 99, 235, 0.35) 55%, transparent 80%); }
+    .big-action.ingreso .hud-corner { color: #a855f7; }
+
+    .big-action.retiro { border-color: rgba(255, 115, 20, 0.55); box-shadow: 0 20px 50px rgba(234, 88, 12, 0.20); }
+    .big-action.retiro::before { background: radial-gradient(circle at 50% 0%, rgba(255, 115, 20, 0.82), rgba(16, 185, 129, 0.38) 58%, transparent 82%); }
+    .big-action.retiro::after { animation-delay: 3.5s; }
+    .big-action.retiro .hud-corner { color: #f97316; }
+
+    .big-action.eco { border-color: rgba(16, 185, 129, 0.65); box-shadow: 0 20px 50px rgba(16, 185, 129, 0.22); }
+    .big-action.eco::before { background: radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.85), rgba(6, 182, 212, 0.32) 58%, transparent 82%); }
+    .big-action.eco .hud-corner { color: #10b981; }
+
+    .action-tag { font-size: 12px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; padding: 5px 14px; border-radius: 999px; background: rgba(148, 163, 184, 0.14); border: 1px solid var(--border); position: relative; z-index: 2; }
+    .big-action.ingreso .action-tag { color: #c084fc; }
+    .big-action.retiro .action-tag  { color: #fbbf24; }
+    .big-action.eco .action-tag     { color: #34d399; }
+    body.theme-day .big-action.ingreso .action-tag { color: #7e22ce; background: rgba(147, 51, 234, 0.10); }
+    body.theme-day .big-action.retiro .action-tag  { color: #c2410c; background: rgba(249, 115, 22, 0.12); }
+    body.theme-day .big-action.eco .action-tag     { color: #047857; background: rgba(16, 185, 129, 0.14); }
+
+    .holo-icon { position: relative; z-index: 2; width: 104px; height: 104px; border-radius: 26px; display: flex; align-items: center; justify-content: center; background: var(--holo-bg); border: 1.5px solid var(--border); }
+    .holo-ring { position: absolute; inset: -7px; border-radius: 30px; border: 1.5px dashed rgba(168, 85, 247, 0.5); animation: spinSlow 18s linear infinite; pointer-events: none; }
+    .big-action.retiro .holo-ring { border-color: rgba(249, 115, 22, 0.55); animation-direction: reverse; }
+    .big-action.eco .holo-ring { border-color: rgba(16, 185, 129, 0.6); }
+    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .svg-float { animation: floatY 3.2s ease-in-out infinite; }
+    @keyframes floatY { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+    .big-title { font-size: clamp(25px, 3vw, 36px); font-weight: 900; position: relative; z-index: 2; }
+    .big-desc { font-size: 16px; color: var(--action-desc); max-width: 360px; line-height: 1.35; position: relative; z-index: 2; }
+    .tap-hint { margin-top: 4px; font-size: 13px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; padding: 8px 20px; border-radius: 999px; position: relative; z-index: 2; background: rgba(148, 163, 184, 0.16); border: 1px solid var(--border); }
+    .big-action.ingreso .tap-hint { color: #e9d5ff; } .big-action.retiro .tap-hint { color: #fef08a; } .big-action.eco .tap-hint { color: #a7f3d0; }
+    body.theme-day .big-action.ingreso .tap-hint { color: #fff; background: linear-gradient(135deg, #7c3aed, #2563eb); border: none; }
+    body.theme-day .big-action.retiro .tap-hint  { color: #fff; background: linear-gradient(135deg, #ea580c, #f59e0b); border: none; }
+    body.theme-day .big-action.eco .tap-hint     { color: #fff; background: linear-gradient(135deg, #059669, #10b981); border: none; }
+
+    .footer-strip { margin-top: 22px; display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+    .spec-pill { font-size: 12px; font-weight: 700; letter-spacing: 0.7px; color: var(--muted); padding: 6px 14px; border-radius: 999px; background: var(--spec-bg); border: 1px solid var(--border); }
+
+    body.is-vertical .topbar { padding: 12px 16px; }
+    body.is-vertical .brand-sub { display: none; }
+    body.is-vertical .main { padding: 18px 20px; align-items: stretch; }
+    body.is-vertical .screen.active { height: 100%; max-width: 100%; }
+    body.is-vertical .home-header { margin-bottom: 18px; }
+    body.is-vertical .home-grid { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; flex: 1; gap: 20px; }
+    body.is-vertical .big-action { padding: 26px 22px; height: 100%; }
+    body.is-vertical .search-layout { grid-template-columns: 1fr; gap: 18px; }
+    body.is-vertical .key { padding: 22px 10px; font-size: 30px; }
+    body.is-vertical .orders-list { max-height: 55vh; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 26px; padding: 26px; backdrop-filter: blur(20px); box-shadow: 0 20px 55px rgba(0, 0, 0, 0.25); }
+    .search-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center; }
+    .input-display { width: 100%; background: var(--display-bg); border: 2px solid rgba(139, 47, 201, 0.55); border-radius: 18px; padding: 18px 20px; font-family: "JetBrains Mono", monospace; font-size: 31px; font-weight: 800; color: var(--text); letter-spacing: 3px; text-align: center; min-height: 78px; display: flex; align-items: center; justify-content: center; }
+    .input-display.empty { font-family: "Outfit", sans-serif; color: var(--muted); font-size: 19px; letter-spacing: 0.2px; font-weight: 600; }
+
+    .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; }
+    .key { background: var(--key-bg); border: 1px solid var(--border); color: var(--key-text); font-family: "JetBrains Mono", monospace; font-size: 27px; font-weight: 800; border-radius: 16px; padding: 19px 10px; cursor: pointer; box-shadow: 0 5px 12px rgba(0,0,0,0.12); }
+    .key:active { transform: scale(0.94); background: rgba(139, 47, 201, 0.25); border-color: var(--qtc-purple); }
+    .key.fn { font-family: "Outfit", sans-serif; background: var(--key-fn-bg); font-size: 18px; color: var(--text-soft); }
+    .key.ok { font-family: "Outfit", sans-serif; color: #fff; background: linear-gradient(135deg, #10b981, #059669); border-color: #34d399; font-size: 21px; grid-column: span 3; padding: 17px; }
+
+    .btn { border: none; border-radius: 14px; padding: 13px 20px; font-family: inherit; font-size: 15.5px; font-weight: 700; cursor: pointer; color: #fff; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, #7c3aed, #2563eb); }
+    .btn-success { background: linear-gradient(135deg, #10b981, #059669); }
+    .btn-warning { background: linear-gradient(135deg, #ff7a18, #fbbf24); color: #111827; }
+    .btn-danger  { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+    .btn-ghost   { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-lg { padding: 17px 26px; font-size: 18px; border-radius: 16px; }
+    .btn-block { width: 100%; }
+
+    .btn-direct-green { background: linear-gradient(135deg, #10b981, #059669) !important; color: #ffffff !important; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.28), 0 12px 28px rgba(16, 185, 129, 0.45) !important; animation: pulseGreenBtn 1.6s ease-in-out infinite; }
+    @keyframes pulseGreenBtn { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.018); } }
+
+    .alert-box { border-radius: 14px; padding: 12px 16px; margin-top: 12px; font-weight: 700; font-size: 14.5px; display: none; }
+    .alert-box.show { display: block; }
+    .alert-err  { background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.55); color: #fecaca; }
+    body.theme-day .alert-err { background: #fef2f2; color: #b91c1c; border-color: #f87171; }
+    .alert-warn { background: rgba(255, 122, 24, 0.18); border: 1px solid rgba(251, 191, 36, 0.55); color: #fde68a; }
+    body.theme-day .alert-warn { background: #fff7ed; color: #9a3412; border-color: #fb923c; }
+    .alert-ok   { background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.55); color: #a7f3d0; }
+    body.theme-day .alert-ok { background: #ecfdf5; color: #065f46; border-color: #34d399; }
+
+    .greeting-box { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+    .greeting-title { font-size: clamp(22px, 2.8vw, 32px); font-weight: 900; margin: 0; }
+    .orders-list { max-height: 44vh; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-right: 4px; }
+    .order-item { border-radius: 18px; padding: 16px 18px; display: flex; align-items: center; gap: 16px; border: 2px solid transparent; }
+    .order-item.ready { background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.45); cursor: pointer; }
+    .order-item.ready.selected { background: rgba(16, 185, 129, 0.24); border-color: #10b981; }
+    .order-item.locked { background: rgba(100, 116, 139, 0.14); border-color: var(--border); opacity: 0.72; cursor: not-allowed; }
+    .order-check { width: 36px; height: 36px; border-radius: 11px; flex-shrink: 0; border: 2px solid #10b981; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 900; }
+    .order-item.selected .order-check { background: #10b981; color: #fff; }
+    .order-item.locked .order-check { border-color: #64748b; color: #94a3b8; }
+    .order-meta { flex: 1; }
+    .order-head { font-size: 19px; font-weight: 800; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .order-sub { font-size: 14px; color: var(--text-soft); margin-top: 4px; }
+    .badge { display: inline-block; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+    .badge-green { background: #059669; color: #fff; } .badge-gray { background: #475569; color: #f8fafc; } .badge-orange { background: #ea580c; color: #fff; }
+
+    /* PASE DIGITAL Y QR ECOLÓGICO 🌱 */
+    .ticket-card { text-align: center; max-width: 820px; width: 100%; margin: 0 auto; padding: 30px 28px; position: relative; overflow: hidden; border: 2px solid rgba(255, 190, 11, 0.5); }
+    .ticket-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 5px; background: linear-gradient(90deg, var(--qtc-purple), var(--qtc-orange), var(--qtc-gold)); }
+    .ticket-badge-wrap { display: inline-flex; align-items: center; justify-content: center; padding: 14px 40px; border-radius: 26px; margin: 10px 0; background: var(--display-bg); border: 2px solid rgba(168, 85, 247, 0.45); }
+    .ticket-number { font-family: "JetBrains Mono", monospace; font-size: clamp(64px, 10vw, 112px); font-weight: 800; line-height: 1; letter-spacing: 4px; background: linear-gradient(135deg, #9333ea 0%, #ff5e14 55%, #eab308 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .ticket-aviso-box { background: rgba(255, 122, 24, 0.16); border: 1.5px solid rgba(251, 191, 36, 0.65); border-radius: 16px; padding: 12px 16px; margin: 12px 0; color: #fef3c7; font-size: 15.5px; font-weight: 700; text-align: left; }
+    body.theme-day .ticket-aviso-box { background: #fff7ed; color: #9a3412; border-color: #fb923c; }
+    .tk-bar { width: 100%; height: 6px; background: rgba(148, 163, 184, 0.2); border-radius: 999px; overflow: hidden; margin-top: 18px; }
+    .tk-bar-fill { height: 100%; width: 100%; background: linear-gradient(90deg, var(--qtc-purple), var(--qtc-orange), var(--qtc-gold)); }
+
+    .eco-wrap { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center; text-align: left; margin: 14px 0; padding: 18px; border-radius: 22px; background: rgba(16, 185, 129, 0.12); border: 1.5px solid rgba(16, 185, 129, 0.5); }
+    @media (max-width: 720px) { .eco-wrap { grid-template-columns: 1fr; text-align: center; justify-items: center; } }
+    .eco-tree-svg .stem { stroke-dasharray: 90; stroke-dashoffset: 90; animation: growStem 1.1s ease-out forwards; }
+    .eco-tree-svg .leaf1 { transform-origin: 48px 46px; transform: scale(0); animation: popLeaf 0.7s ease-out 0.65s forwards; }
+    .eco-tree-svg .leaf2 { transform-origin: 52px 36px; transform: scale(0); animation: popLeaf 0.7s ease-out 0.9s forwards; }
+    .eco-tree-svg .crown { transform-origin: 50px 28px; transform: scale(0); animation: popLeaf 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 1.1s forwards; }
+    @keyframes growStem { to { stroke-dashoffset: 0; } }
+    @keyframes popLeaf  { to { transform: scale(1); } }
+
+    /* OVERLAYS Y MODALES */
+    .overlay { position: absolute; inset: 0; background: rgba(2, 6, 23, 0.80); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 18px; }
+    .overlay.show { display: flex; }
+    .modal { background: var(--modal-bg); color: var(--text); border: 1px solid var(--border); border-radius: 22px; width: 100%; max-width: 1020px; max-height: 92%; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55); }
+    .modal-sm { max-width: 440px; }
+    .modal-head { padding: 16px 22px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: var(--modal-head); }
+    .modal-head h2 { margin: 0; font-size: 20px; }
+    .modal-body { padding: 20px 22px; overflow-y: auto; flex: 1; }
+    .tabs { display: flex; gap: 6px; padding: 10px 22px; background: var(--modal-bg); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+    .tab-btn { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 8px 12px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 12.5px; font-family: inherit; }
+    .tab-btn.active { background: linear-gradient(135deg, var(--qtc-purple), var(--qtc-orange)); color: #fff; border-color: transparent; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .field label { font-size: 13px; font-weight: 700; color: var(--text-soft); }
+    .field input, .field select, .field textarea { background: var(--input-bg); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 10px 12px; font-size: 14px; font-family: inherit; }
+    .excel-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+    .excel-table th, .excel-table td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: middle; }
+    .excel-table th { background: var(--modal-head); color: var(--text-soft); font-weight: 800; }
+    .excel-table input[type="text"], .excel-table input[type="date"], .excel-table select { width: 100%; background: var(--input-bg); border: 1px solid var(--border); color: var(--text); border-radius: 6px; padding: 6px 8px; font-size: 13px; font-family: inherit; }
+
+    .station-chip { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: 12px; background: var(--input-bg); border: 1px solid var(--border); margin-bottom: 8px; cursor: pointer; }
+    .station-chip input { width: 20px; height: 20px; }
+    .fs-guard { position: absolute; inset: 0; background: rgba(5, 8, 20, 0.96); color: #fff; z-index: 900; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+    .fs-guard.show { display: flex; }
+    .stealth-ok-btn { width: 170px; height: 170px; border-radius: 50%; background: linear-gradient(145deg, var(--qtc-orange), var(--qtc-gold)); color: #111827; font-size: 38px; font-weight: 900; border: 5px solid rgba(255, 255, 255, 0.5); box-shadow: 0 14px 36px rgba(255, 94, 20, 0.35); cursor: pointer; touch-action: none; user-select: none; margin: 18px auto; display: flex; align-items: center; justify-content: center; }
+    .qr-box { background: #fff; padding: 12px; border-radius: 14px; display: inline-block; border: 1px solid var(--border); }
+    .muted { color: var(--muted); font-size: 13px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    /* ÁREA OCULTA PARA IMPRESIÓN DIRECTA POR NAVEGADOR (--kiosk-printing) */
+    #printReceiptArea { display: none; }
+    @media print {
+      body * { visibility: hidden !important; }
+      #printReceiptArea, #printReceiptArea * { visibility: visible !important; }
+      #printReceiptArea {
+        display: block !important; position: fixed; left: 0; top: 0; width: 100%;
+        background: #fff; color: #000; font-family: "Courier New", monospace;
+        padding: 4mm; text-align: center; font-size: 12px; line-height: 1.3;
+      }
+    }
+  </style>
+</head>
+<body class="locked-mode">
+<div class="stage-root" id="stageRoot">
+  <div class="cyber-bg">
+    <div class="cyber-grid"></div>
+    <div class="cyber-orb orb-1"></div>
+    <div class="cyber-orb orb-2"></div>
+    <div class="cyber-orb orb-3"></div>
+    <div class="scanline"></div>
+  </div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo-pill" title="Grupo QTC Perú">
+          <img src="./logo-qtc.png" alt="Grupo QTC Perú" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <div class="logo-svg-fallback">
+            <span style="font-size:9px; color:#52525b; border:1.5px solid #71717a; border-radius:4px; padding:1px 4px; margin-right:3px;">GRUPO</span>
+            <span style="color:#7e22ce;">Q</span><span style="color:#f95b13;">T</span><span style="color:#eab308;">C</span>
+            <span style="font-size:11px; color:#52525b; margin-left:2px; align-self:flex-end;">Perú</span>
+          </div>
+        </div>
+        <div class="brand-info">
+          <div class="brand-title"><span class="live-dot"></span><span id="hdrGrupo">Centro Técnico QTC</span></div>
+          <div class="brand-sub" id="hdrSub">Inicializando enlace en tiempo real...</div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="info-pill" id="weatherPill" style="display:none;">
+          <span id="weatherIcon">⛅</span>
+          <span id="weatherTemp" class="mono">--°C</span>
+          <span id="weatherCity" style="color:var(--muted); font-weight:500;">Lima</span>
+        </div>
+        <div class="info-pill"><span>🕒</span><span id="clockLima" class="mono">--:--</span></div>
+        <button class="lock-btn" id="lockBtn" title="Acceso administrativo"><span id="lockIcon">🔒</span></button>
+      </div>
+    </header>
+
+    <div class="notice-bar" id="noticeBar"></div>
+
+    <main class="main">
+      <!-- PANTALLA 1: INICIO -->
+      <section class="screen active" id="scrHome">
+        <div class="home-header">
+          <div class="tech-chip">⚡ Recepción Inteligente · Soporte &amp; Garantías</div>
+          <h1>Bienvenido a <span class="grad-qtc">Grupo QTC Perú</span></h1>
+          <p>Selecciona el servicio que necesitas para emitir tu turno de atención</p>
+        </div>
+
+        <div class="home-grid">
+          <button class="big-action ingreso" id="btnIngreso">
+            <span class="hud-corner hc-tl"></span><span class="hud-corner hc-tr"></span>
+            <span class="hud-corner hc-bl"></span><span class="hud-corner hc-br"></span>
+            <span class="action-tag">OPCIÓN 01 · NUEVA ORDEN</span>
+            <div class="holo-icon">
+              <div class="holo-ring"></div>
+              <svg class="svg-float" width="64" height="64" viewBox="0 0 64 64" fill="none">
+                <defs><linearGradient id="gIng" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse"><stop stop-color="#9333ea"/><stop offset="1" stop-color="#0284c7"/></linearGradient></defs>
+                <path d="M10 38V48C10 51.3 12.7 54 16 54H48C51.3 54 54 51.3 54 48V38" stroke="url(#gIng)" stroke-width="4" stroke-linecap="round"/>
+                <path d="M18 46H46" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4 4"/>
+                <path d="M32 10V36M32 36L21 25M32 36L43 25" stroke="url(#gIng)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="14" cy="20" r="3" fill="#a855f7"/><circle cx="50" cy="20" r="3" fill="#38bdf8"/>
+              </svg>
+            </div>
+            <div class="big-title">Ingresar producto</div>
+            <div class="big-desc">Dejar un equipo para diagnóstico técnico, mantenimiento o evaluación de garantía</div>
+            <div class="tap-hint">Tocar para sacar ticket →</div>
+          </button>
+
+          <button class="big-action retiro" id="btnRetiro">
+            <span class="hud-corner hc-tl"></span><span class="hud-corner hc-tr"></span>
+            <span class="hud-corner hc-bl"></span><span class="hud-corner hc-br"></span>
+            <span class="action-tag">OPCIÓN 02 · ENTREGA / CONSULTA</span>
+            <div class="holo-icon">
+              <div class="holo-ring"></div>
+              <svg class="svg-float" width="64" height="64" viewBox="0 0 64 64" fill="none">
+                <defs><linearGradient id="gRet" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse"><stop stop-color="#ff5e14"/><stop offset="0.55" stop-color="#f59e0b"/><stop offset="1" stop-color="#10b981"/></linearGradient></defs>
+                <path d="M32 8L53 19.5V44.5L32 56L11 44.5V19.5L32 8Z" stroke="url(#gRet)" stroke-width="3.8" stroke-linejoin="round"/>
+                <path d="M11 19.5L32 31L53 19.5M32 31V56" stroke="url(#gRet)" stroke-width="3.2" stroke-linejoin="round" opacity="0.85"/>
+                <circle cx="47" cy="45" r="11" fill="#0f172a" stroke="#10b981" stroke-width="3"/>
+                <path d="M42.5 45L45.8 48.2L52 41.8" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="big-title">Retirar producto</div>
+            <div class="big-desc">Recoger equipos listos o verificar el estado con tu N.º de Orden, DNI/RUC o Celular</div>
+            <div class="tap-hint">Tocar para consultar →</div>
+          </button>
+        </div>
+
+        <div class="footer-strip">
+          <span class="spec-pill">🚁 Drones &amp; Robótica</span>
+          <span class="spec-pill">🛵 Movilidad Eléctrica</span>
+          <span class="spec-pill">📱 Smart Devices</span>
+          <span class="spec-pill">🖨️ Impresión 3D &amp; Lab</span>
+        </div>
+      </section>
+
+      <!-- PANTALLA 2: BÚSQUEDA -->
+      <section class="screen" id="scrBuscar">
+        <div class="card">
+          <div class="row-between" style="margin-bottom:18px;">
+            <div>
+              <h2 style="margin:0; font-size:26px;">📦 Retirar producto</h2>
+              <div class="muted" style="font-size:15px;">Ingresa tu <b>N.º de Orden</b>, <b>DNI / CE / RUC</b> o <b>Celular</b></div>
+            </div>
+            <button class="btn btn-ghost" id="btnVolverHome1">← Volver al inicio</button>
+          </div>
+
+          <div class="search-layout">
+            <div>
+              <div class="input-display empty" id="searchDisplay">Escribe con el teclado →</div>
+              <div class="alert-box alert-err" id="searchError"></div>
+              <div style="margin-top:20px; padding-top:18px; border-top:1px solid var(--border);">
+                <p class="muted" style="margin:0 0 10px; font-size:14px;">¿No tienes tu número a la mano o prefieres sacar turno directo?</p>
+                <button class="btn btn-warning btn-lg btn-block" id="btnDirectoSinDatos">
+                  ❓ No recuerdo mis datos — Presione aquí y saque su ticket
+                </button>
+              </div>
+            </div>
+
+            <div class="keypad" id="searchKeypad">
+              <button class="key" data-k="1">1</button><button class="key" data-k="2">2</button><button class="key" data-k="3">3</button>
+              <button class="key" data-k="4">4</button><button class="key" data-k="5">5</button><button class="key" data-k="6">6</button>
+              <button class="key" data-k="7">7</button><button class="key" data-k="8">8</button><button class="key" data-k="9">9</button>
+              <button class="key fn" data-k="CLEAR">Limpiar</button><button class="key" data-k="0">0</button><button class="key fn" data-k="BACK">⌫</button>
+              <button class="key ok" data-k="SEARCH">🔍 Buscar mis equipos</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANTALLA 3: EQUIPOS DEL CLIENTE -->
+      <section class="screen" id="scrResultados">
+        <div class="card">
+          <div class="greeting-box">
+            <div>
+              <h2 class="greeting-title" id="resSaludo">Buenos días, Cliente</h2>
+              <div class="muted" id="resSub" style="font-size:15px;">Marca los equipos listos que vas a retirar hoy</div>
+            </div>
+            <div style="display:flex; gap:10px;">
+              <button class="btn btn-ghost" id="btnMarcarTodos" style="display:none;">☑ Marcar todos los listos</button>
+              <button class="btn btn-ghost" id="btnVolverBuscar">← Nueva búsqueda</button>
+            </div>
+          </div>
+          <div class="alert-box alert-warn" id="resOtraSucursalBanner" style="margin-top:0; margin-bottom:14px;"></div>
+          <div class="orders-list" id="ordersList"></div>
+          <div class="row-between" style="margin-top:20px; padding-top:16px; border-top:1px solid var(--border);">
+            <div id="resCounter" style="font-size:16px; font-weight:700; color:var(--muted);">0 equipos seleccionados</div>
+            <div style="display:flex; gap:12px;">
+              <button class="btn btn-warning btn-lg" id="btnConsultaSinListos" style="display:none;">🎫 Sacar ticket para consulta</button>
+              <button class="btn btn-success btn-lg" id="btnConfirmarRetiro">✅ Confirmar y continuar</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANTALLA 4: ELECCIÓN DE FORMATO (PAPEL vs QR ECOLÓGICO 🌱) -->
+      <section class="screen" id="scrModoEntrega">
+        <div class="home-header" style="margin-bottom:20px;">
+          <div class="tech-chip" style="color:#10b981; border-color:rgba(16,185,129,0.5);">🌱 ¿Cómo prefieres recibir tu turno?</div>
+          <h1 style="font-size:clamp(26px, 3.5vw, 40px);">Elige tu comprobante</h1>
+          <p>Puedes llevarlo en tu celular sin papel o imprimir tu ticket físico</p>
+        </div>
+
+        <div class="home-grid">
+          <button class="big-action eco" id="btnElegirQr">
+            <span class="hud-corner hc-tl"></span><span class="hud-corner hc-tr"></span>
+            <span class="hud-corner hc-bl"></span><span class="hud-corner hc-br"></span>
+            <span class="action-tag">🌱 OPCIÓN ECOLÓGICA · RECOMENDADA</span>
+            <div class="holo-icon"><div class="holo-ring"></div><span style="font-size:52px;">📱</span></div>
+            <div class="big-title">Ticket Digital QR</div>
+            <div class="big-desc">Escanea con tu celular: te avisa cuando te llamen, puedes pausar tu turno o adelantar tus datos mientras esperas</div>
+            <div class="tap-hint">Cuidar el planeta · Usar QR →</div>
+          </button>
+
+          <button class="big-action ingreso" id="btnElegirPapel">
+            <span class="hud-corner hc-tl"></span><span class="hud-corner hc-tr"></span>
+            <span class="hud-corner hc-bl"></span><span class="hud-corner hc-br"></span>
+            <span class="action-tag">🖨️ COMPROBANTE FÍSICO</span>
+            <div class="holo-icon"><div class="holo-ring"></div><span style="font-size:52px;">🎫</span></div>
+            <div class="big-title">Imprimir en Papel</div>
+            <div class="big-desc">Recibe tu ticket impreso con tu número de atención, orden y avisos importantes</div>
+            <div class="tap-hint">Imprimir ahora →</div>
+          </button>
+        </div>
+        <div style="text-align:center; margin-top:18px;">
+          <button class="btn btn-ghost" id="btnCancelarEntrega">← Cancelar y volver al inicio</button>
+        </div>
+      </section>
+
+      <!-- PANTALLA 5: TICKET GENERADO (PAPEL O QR ECOLÓGICO CON ÁRBOL ANIMADO) -->
+      <section class="screen" id="scrTicket">
+        <div class="card ticket-card">
+          <div class="tech-chip" style="margin-bottom:6px;" id="tkTipoLabel">TURNO DE ATENCIÓN EMITIDO</div>
+          <div><div class="ticket-badge-wrap"><div class="ticket-number" id="tkCodigo">I-01</div></div></div>
+
+          <!-- BLOQUE ECOLÓGICO QR (VISIBLE SOLO SI ELIGIÓ QR) -->
+          <div class="eco-wrap" id="tkEcoWrap" style="display:none;">
+            <div style="display:flex; align-items:center; gap:16px;">
+              <svg class="eco-tree-svg" id="ecoTreeSvg" width="88" height="88" viewBox="0 0 100 100" fill="none" style="flex-shrink:0;">
+                <ellipse cx="50" cy="86" rx="28" ry="6" fill="#065f46" opacity="0.35"/>
+                <path class="stem" d="M50 85 C50 66, 50 52, 50 34" stroke="#10b981" stroke-width="6" stroke-linecap="round"/>
+                <path class="leaf1" d="M50 56 C34 54, 28 42, 34 36 C42 36, 48 44, 50 56 Z" fill="#34d399"/>
+                <path class="leaf2" d="M50 48 C66 46, 72 34, 66 28 C58 28, 52 36, 50 48 Z" fill="#10b981"/>
+                <circle class="crown" cx="50" cy="24" r="16" fill="#059669" opacity="0.92"/>
+                <circle class="crown" cx="38" cy="30" r="10" fill="#10b981" opacity="0.9"/>
+                <circle class="crown" cx="62" cy="30" r="10" fill="#34d399" opacity="0.9"/>
+              </svg>
+              <div>
+                <div style="font-size:21px; font-weight:900; color:#10b981;">🌱 ¡Gracias por cuidar el medio ambiente!</div>
+                <div style="font-size:15px; color:var(--text-soft); margin-top:4px; line-height:1.35;">
+                  Escanea este <b>código QR</b> con la cámara de tu celular para ver tu turno en vivo, recibir aviso al llamarte o adelantar tus datos.
+                </div>
+              </div>
+            </div>
+            <div class="qr-box"><div id="tkClientQrCanvas"></div></div>
+          </div>
+
+          <div style="font-size:20px; font-weight:700; margin:6px 0 6px;" id="tkMensaje">Toma asiento y mantente atento a la pantalla TV</div>
+          <div class="muted" id="tkDetalle" style="font-size:15.5px; color:var(--text-soft);"></div>
+          <div class="ticket-aviso-box" id="tkAvisoOtraSucursal" style="display:none;"></div>
+          <div class="ticket-aviso-box" id="tkAvisoGeneral" style="display:none;"></div>
+
+          <div style="margin-top:18px;">
+            <button class="btn btn-primary btn-lg" id="btnTicketOk">Entendido (volver en <span id="tkCountdown">9</span>s)</button>
+          </div>
+          <div class="tk-bar"><div class="tk-bar-fill" id="tkProgressFill"></div></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- PROTECCIÓN FULLSCREEN -->
+  <div class="fs-guard" id="fsGuard">
+    <div style="font-size:64px; margin-bottom:12px;">🔒</div>
+    <h2 style="margin:0 0 10px; font-size:28px;">Pantalla protegida</h2>
+    <p style="font-size:17px; max-width:460px; color:#94a3b8;">Toca el botón para continuar en pantalla completa.</p>
+    <button class="btn btn-primary btn-lg" id="btnReFullscreen" style="margin-top:16px;">⛶ Volver a Pantalla Completa</button>
+  </div>
+
+  <!-- MODAL LOGIN -->
+  <div class="overlay" id="modalLogin">
+    <div class="modal modal-sm">
+      <div class="modal-head"><h2>🔐 Conectar Pantalla QTC</h2></div>
+      <div class="modal-body">
+        <p class="muted" style="margin-top:0;">Ingresa una sola vez el usuario técnico de tu Firebase Spark (o escanea el QR de activación desde tu PC).</p>
+        <div class="field"><label>Correo técnico Firebase</label><input type="email" id="loginEmail" placeholder="turnero@qtc.pe" /></div>
+        <div class="field"><label>Contraseña</label><input type="password" id="loginPass" placeholder="••••••••" /></div>
+        <div class="alert-box alert-err" id="loginErr"></div>
+        <button class="btn btn-primary btn-block" id="btnDoLogin" style="margin-top:12px;">Conectar y guardar sesión</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PIN -->
+  <div class="overlay" id="modalPin">
+    <div class="modal modal-sm">
+      <div class="modal-head"><h2>🔒 Ingresar PIN</h2><button class="btn btn-ghost" id="btnClosePin" style="padding:6px 12px;">✕</button></div>
+      <div class="modal-body">
+        <div class="input-display" id="pinDisplay" style="min-height:62px; margin-bottom:14px;">Ingresa PIN</div>
+        <div class="alert-box alert-err" id="pinErr" style="margin-top:0; margin-bottom:12px;"></div>
+        <div class="keypad" id="pinKeypad">
+          <button class="key" data-p="1">1</button><button class="key" data-p="2">2</button><button class="key" data-p="3">3</button>
+          <button class="key" data-p="4">4</button><button class="key" data-p="5">5</button><button class="key" data-p="6">6</button>
+          <button class="key" data-p="7">7</button><button class="key" data-p="8">8</button><button class="key" data-p="9">9</button>
+          <button class="key fn" data-p="CLEAR">Limpiar</button><button class="key" data-p="0">0</button><button class="key fn" data-p="BACK">⌫</button>
+          <button class="key ok" data-p="OK">Ingresar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL RECUPERACIÓN SIGILOSO -->
+  <div class="overlay" id="modalRecovery">
+    <div class="modal modal-sm">
+      <div class="modal-head"><h2>Confirmación</h2><button class="btn btn-ghost" id="btnCloseRecovery" style="padding:6px 12px;">✕</button></div>
+      <div class="modal-body" style="text-align:center;">
+        <p style="font-size:17px; margin-top:4px; font-weight:600;">Presione OK para confirmar o salir.</p>
+        <button class="stealth-ok-btn" id="holdOkBtn">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIGURACIÓN -->
+  <div class="overlay" id="modalAdmin">
+    <div class="modal">
+      <div class="modal-head"><h2>⚙️ Configuración del Turnero QTC</h2><button class="btn btn-ghost" id="btnCloseAdmin" style="padding:8px 14px;">✕ Cerrar</button></div>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="tabPantalla">🔒 Pantalla y PIN</button>
+        <button class="tab-btn" data-tab="tabGrupos">🏢 Grupos</button>
+        <button class="tab-btn" data-tab="tabSucursales">📊 Sucursales</button>
+        <button class="tab-btn" data-tab="tabAvisos">📢 Avisos</button>
+        <button class="tab-btn" data-tab="tabImpresora">🖨️ Impresora y QR</button>
+        <button class="tab-btn" data-tab="tabReportes">📧 Reportes y Correo</button>
+        <button class="tab-btn" data-tab="tabSistema">🔑 Base JSON</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="alert-box" id="adminToast" style="margin-top:0; margin-bottom:14px;"></div>
+
+        <!-- TAB 1: PANTALLA, TEMA, ORIENTACIÓN Y PIN -->
+        <div class="tab-pane active" id="tabPantalla">
+          <div class="form-grid">
+            <div class="card" style="padding:18px;">
+              <h3 style="margin-top:0;">Apariencia y Orientación (esta pantalla)</h3>
+              <div class="field"><label>Grupo asignado a este Kiosco</label><select id="selGrupoLocal"></select></div>
+              <div class="field">
+                <label>Tema visual (Día / Noche)</label>
+                <select id="selTema"><option value="night">🌙 Modo Noche (Oscuro Futurista)</option><option value="day">☀️ Modo Día (Claro Futurista)</option></select>
+              </div>
+              <div class="field">
+                <label>Adaptación de Pantalla (Horizontal / Vertical)</label>
+                <select id="selOrientacion">
+                  <option value="auto">📐 Automático (se adapta a tu pantalla)</option>
+                  <option value="vertical">📱 Vertical (botones apilados)</option>
+                  <option value="rot90">↻ Girar 90° Derecha (monitor vertical sin girar Windows)</option>
+                  <option value="rot270">↺ Girar 90° Izquierda</option>
+                </select>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;">
+                <button class="btn btn-primary" id="btnExpandir">⛶ Ampliar Pantalla Completa</button>
+                <button class="btn btn-warning" id="btnToggleLock">🔓 Desbloquear pantalla</button>
+              </div>
+              <p class="muted" id="lockStateText" style="margin-top:10px;"></p>
+            </div>
+
+            <div class="card" style="padding:18px;">
+              <h3 style="margin-top:0;">PIN independiente de esta pantalla</h3>
+              <div class="field"><label>Nuevo PIN (solo números, mínimo 4 dígitos)</label><input type="password" inputmode="numeric" id="inpNewPin" placeholder="Ej. 2222" /></div>
+              <button class="btn btn-success" id="btnSavePin">💾 Guardar nuevo PIN</button>
+              <hr style="border-color:var(--border); margin:16px 0;" />
+              <div class="muted" id="syncStatusBox">Sincronización: --</div>
+              <div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap;">
+                <button class="btn btn-ghost" id="btnForceSync">🔄 Recargar datos.enc.json</button>
+                <button class="btn btn-danger" id="btnLogout">Cerrar sesión Firebase</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: GRUPOS -->
+        <div class="tab-pane" id="tabGrupos">
+          <div class="row-between" style="margin-bottom:14px;">
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+              <select id="selGrupoEdit" style="background:var(--input-bg); color:var(--text); border:1px solid var(--border); padding:10px; border-radius:10px;"></select>
+              <button class="btn btn-ghost" id="btnNuevoGrupo">＋ Nuevo Grupo</button>
+            </div>
+            <button class="btn btn-success" id="btnGuardarGrupo">💾 Guardar Grupo</button>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Nombre del Grupo / Local (obligatorio)</label><input type="text" id="grpNombre" placeholder="Ej. Servicio Técnico Canadá" /></div>
+            <div class="field"><label>Provincia para Clima / Temperatura</label><select id="grpProvincia"></select></div>
+          </div>
+          <h4 style="margin:14px 0 8px;">PCs con Extensión de Recepción registradas:</h4>
+          <div id="stationsList"></div>
+          <div class="alert-box alert-warn" id="dupStationWarn"></div>
+
+          <div id="grpPostSaveBox" class="card" style="padding:16px; margin-top:16px; display:none;">
+            <h4 style="margin:0 0 6px;">🚀 Abrir o vincular pantallas para este Grupo</h4>
+            <p class="muted" style="margin:0 0 12px;">Pasa el mouse encima de cada botón para ver su función:</p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn btn-primary" id="btnUsarAqui" title="Configura ESTA misma pantalla donde estás sentado para trabajar con este Grupo.">📺 Usar este Grupo aquí ahora</button>
+              <button class="btn btn-ghost" id="btnAbrirTvGrupo" title="Abre la pantalla TV en una pestaña nueva en esta misma PC (ideal para pruebas o segundo monitor).">🖥️ Abrir pantalla TV</button>
+              <button class="btn btn-warning" id="btnGenQrKiosco" title="Genera un QR y enlace para conectar OTRA tablet o PC táctil como Kiosco sin escribir usuario ni clave.">📱 QR / Enlace Kiosco</button>
+              <button class="btn btn-warning" id="btnGenQrTv" title="Genera un QR y enlace para conectar OTRA TV o PC de sala de espera sin escribir usuario ni clave.">📱 QR / Enlace TV</button>
+            </div>
+            <div style="margin-top:10px; font-size:12px; color:var(--muted); display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:6px; padding-top:8px; border-top:1px dashed var(--border);">
+              <div><b>📺 Usar aquí:</b> asigna este Grupo a esta pantalla.</div>
+              <div><b>🖥️ Abrir TV:</b> abre la TV en esta misma PC.</div>
+              <div><b>📱 QR Kiosco:</b> vincula otra tablet sin clave.</div>
+              <div><b>📱 QR TV:</b> vincula otra TV de sala sin clave.</div>
+            </div>
+            <div id="qrArea" style="display:none; text-align:center; margin-top:14px; padding-top:14px; border-top:1px solid var(--border);">
+              <div class="muted" id="qrTitle" style="font-weight:700; color:var(--text);"></div>
+              <div class="qr-box" style="margin:10px auto;"><div id="qrCanvas"></div></div>
+              <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:8px;">
+                <input type="text" id="qrLinkInput" readonly style="width:100%; max-width:520px; background:var(--input-bg); border:1px solid var(--border); color:var(--muted); padding:8px; border-radius:8px; font-size:12px;" />
+                <button class="btn btn-primary" id="btnCopyQrLink">📋 Copiar enlace</button>
+              </div>
+              <p class="muted" style="margin-top:8px;">Escanea el QR con la tablet o abre el enlace 1 sola vez. Iniciará sesión sola sin escribir clave.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: SUCURSALES -->
+        <div class="tab-pane" id="tabSucursales">
+          <div class="row-between">
+            <div>
+              <h3 style="margin:0;">Sucursales para el Grupo: <span id="lblGrupoSuc" style="color:var(--qtc-purple);">--</span></h3>
+              <p class="muted" style="margin:4px 0 0;">Se cargan automáticamente todas las sucursales detectadas en <code>datos.enc.json</code>.</p>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-ghost" id="btnAddManualSuc">＋ Agregar sucursal manual</button>
+              <button class="btn btn-success" id="btnGuardarSucursales">💾 Guardar tabla</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="excel-table">
+              <thead><tr><th style="width:48px;">Item</th><th style="min-width:190px;">Sucursal</th><th style="width:130px; text-align:center;">¿Se atiende aquí?</th><th style="width:130px; text-align:center;">Activar mensaje</th><th style="min-width:260px;">Mensaje para el cliente</th></tr></thead>
+              <tbody id="sucTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 4: AVISOS -->
+        <div class="tab-pane" id="tabAvisos">
+          <div class="row-between" style="margin-bottom:12px;">
+            <h3 style="margin:0;">Avisos para el Grupo: <span id="lblGrupoAvi" style="color:var(--qtc-purple);">--</span></h3>
+            <button class="btn btn-success" id="btnGuardarAvisos">💾 Guardar avisos</button>
+          </div>
+          <div class="card" style="padding:16px; margin-bottom:16px;">
+            <h4 style="margin:0 0 10px;">📢 Mensaje General (sale en pantalla y en el ticket impreso)</h4>
+            <div class="form-grid">
+              <label style="display:flex; align-items:center; gap:8px; font-weight:700;"><input type="checkbox" id="aviGenActivo" style="width:18px; height:18px;" /> Activar mensaje general</label>
+              <div class="field" style="margin:0;">
+                <label>Mostrar en:</label>
+                <select id="aviGenAlcance"><option value="TODOS">Todos los tickets (Ingresar y Retirar)</option><option value="INGRESO">Solo Ingresar producto</option><option value="RETIRO">Solo Retirar producto</option></select>
+              </div>
+            </div>
+            <div class="field" style="margin-top:10px; margin-bottom:0;"><label>Texto del aviso</label><textarea id="aviGenTexto" rows="2" placeholder="Ej. El martes 4 atenderemos desde las 3:00 PM"></textarea></div>
+          </div>
+          <div class="card" style="padding:16px;">
+            <div class="row-between" style="margin-bottom:10px;">
+              <h4 style="margin:0;">🎉 Mensajes Programados por Fecha / Fiestas</h4>
+              <button class="btn btn-primary" id="btnAddProgramado" style="padding:8px 14px; font-size:13px;">＋ Agregar fecha</button>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="excel-table">
+                <thead><tr><th>Desde</th><th>Hasta</th><th>Mostrar en</th><th style="text-align:center;">Activo</th><th style="min-width:240px;">Mensaje</th><th></th></tr></thead>
+                <tbody id="progTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 5: IMPRESORA TÉRMICA Y QR ECOLÓGICO -->
+        <div class="tab-pane" id="tabImpresora">
+          <div class="row-between" style="margin-bottom:12px;">
+            <h3 style="margin:0;">🖨️ Impresora de Tickets y QR Ecológico 🌱</h3>
+            <button class="btn btn-success" id="btnGuardarImpresora">💾 Guardar ajustes</button>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label>¿Qué opción ve el cliente al sacar su turno?</label>
+              <select id="impModoEntrega">
+                <option value="ambos">🌱 Elegir: Ticket Digital QR o Imprimir Papel (Recomendado)</option>
+                <option value="solo_papel">🖨️ Solo Imprimir Papel automáticamente</option>
+                <option value="solo_qr">📱 Solo Ticket Digital QR 🌱 (cero papel)</option>
+                <option value="pantalla">📺 Solo mostrar número en pantalla (sin impresora ni QR)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Método de impresión térmica</label>
+              <select id="impMetodo">
+                <option value="firebase">☁️ Cola Firebase (TicketPrint_QTC.ps1 — funciona desde tablets y PCs)</option>
+                <option value="local">💻 Puente Local (http://localhost:8765/imprimir)</option>
+                <option value="navegador">🌐 Impresión directa del navegador (--kiosk-printing)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Ancho del rollo térmico</label>
+              <select id="impAncho">
+                <option value="80">80 mm (48 caracteres por línea)</option>
+                <option value="58">58 mm (32 caracteres por línea)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>URL pública de Netlify (para el QR del cliente)</label>
+              <input type="text" id="impUrlPublica" placeholder="https://turnos-qtc.netlify.app" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Pie de ticket impreso (opcional)</label>
+            <input type="text" id="impPie" placeholder="Ej. Gracias por confiar en Grupo QTC Perú · Garantía Oficial" />
+          </div>
+          <button class="btn btn-warning" id="btnProbarTicket">🖨️ Enviar ticket de prueba a la impresora</button>
+        </div>
+
+        <!-- TAB 6: REPORTES AUTOMÁTICOS Y CORREOS MÚLTIPLES -->
+        <div class="tab-pane" id="tabReportes">
+          <div class="row-between" style="margin-bottom:12px;">
+            <div>
+              <h3 style="margin:0;">📧 Reporte Automático a Google Sheets y Correo</h3>
+              <p class="muted" style="margin:4px 0 0;">Corre en la nube de Google aunque apaguen las PCs a las 6:00 PM.</p>
+            </div>
+            <button class="btn btn-success" id="btnGuardarReportes">💾 Guardar programación</button>
+          </div>
+          <div class="card" style="padding:16px;">
+            <label style="display:flex; align-items:center; gap:8px; font-weight:800; margin-bottom:12px; cursor:pointer;">
+              <input type="checkbox" id="repActivo" style="width:18px; height:18px;" /> Activar envío automático de reportes y respaldo en Google Sheets
+            </label>
+            <div class="field">
+              <label>Correos destinatarios (puedes poner varios separados por coma)</label>
+              <input type="text" id="repCorreos" placeholder="recepcion@qtc.pe, coordinacion@qtc.pe, gerencia@qtc.pe" />
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Frecuencia de envío</label>
+                <select id="repFrecuencia">
+                  <option value="DIARIO">📅 Diario (todos los días a la hora elegida)</option>
+                  <option value="HORA">⏱️ Cada hora (en horario laboral)</option>
+                  <option value="SEMANAL">📆 Semanal (un día específico de la semana)</option>
+                  <option value="MENSUAL">🗓️ Mensual (un número de día del mes)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Hora de envío (hora Lima, 0 a 23)</label>
+                <select id="repHora"></select>
+              </div>
+              <div class="field" id="repDiaSemWrap" style="display:none;">
+                <label>Día de la semana</label>
+                <select id="repDiaSem">
+                  <option value="1">Lunes</option><option value="2">Martes</option><option value="3">Miércoles</option>
+                  <option value="4">Jueves</option><option value="5">Viernes</option><option value="6">Sábado</option><option value="0">Domingo</option>
+                </select>
+              </div>
+              <div class="field" id="repDiaMesWrap" style="display:none;">
+                <label>Número de fecha del mes (1 al 31)</label>
+                <input type="number" id="repDiaMes" min="1" max="31" value="1" />
+              </div>
+            </div>
+            <label style="display:flex; align-items:center; gap:8px; font-weight:700; margin-top:6px; cursor:pointer;">
+              <input type="checkbox" id="repLimpiarFb" style="width:18px; height:18px;" checked /> Limpiar automáticamente los turnos del día en Firebase después de guardarlos en Google Sheets
+            </label>
+            <div class="muted" id="repUltimoEnvio" style="margin-top:10px;">Último respaldo ejecutado: --</div>
+          </div>
+        </div>
+
+        <!-- TAB 7: SISTEMA -->
+        <div class="tab-pane" id="tabSistema">
+          <p class="muted" style="margin-top:0;">Esta clave se guarda en Firebase protegida por sesión (1 sola vez para todas las pantallas).</p>
+          <div class="field"><label>URL de datos.enc.json (GitHub Raw)</label><input type="text" id="sysDataUrl" /></div>
+          <div class="field"><label>CLAVE_CIFRADO_DATOS</label><input type="password" id="sysDataKey" placeholder="QTC-GES-2026-..." /></div>
+          <button class="btn btn-success" id="btnSaveSistema">💾 Guardar en Firebase y recargar base</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PLANTILLA OCULTA PARA IMPRESIÓN DIRECTA (--kiosk-printing) -->
+<div id="printReceiptArea"></div>
+
+<script>
+(function() {
+  const CFG = window.QTC_TURNERO_CONFIG;
+  const LS = {
+    PIN: "qtc_kiosco_pin", LOCKED: "qtc_kiosco_locked", GRUPO: "qtc_kiosco_grupo_id",
+    THEME: "qtc_kiosco_theme", ORIENT: "qtc_kiosco_orient", LAST_CRED: "qtc_kiosco_act_cred",
+    PRINT_CFG: "qtc_kiosco_print_cfg"
+  };
+
+  if (!firebase.apps.length) firebase.initializeApp(CFG.firebase);
+  const auth = firebase.auth();
+  const db = firebase.database();
+
+  const defaultPrintCfg = {
+    modoEntrega: "ambos",
+    metodo: "firebase",
+    ancho: "80",
+    urlPublica: CFG.urlPublicaNetlify || "",
+    pie: "Gracias por confiar en Grupo QTC Perú"
+  };
+
+  let state = {
+    user: null,
+    sistema: { dataUrl: CFG.defaultDataUrl, dataKey: CFG.defaultDataKey || "" },
+    reportesConfig: { activo: false, correos: "", frecuencia: "DIARIO", hora: 21, diaSemana: 5, diaMes: 1, limpiarFirebase: true, ultimoEnvio: "" },
+    printCfg: Object.assign({}, defaultPrintCfg, JSON.parse(localStorage.getItem(LS.PRINT_CFG) || "{}")),
+    ordenes: [], sucursalesDetectadas: [], ultimaFotoTs: "",
+    grupos: {}, estaciones: {},
+    grupoActivoId: localStorage.getItem(LS.GRUPO) || "",
+    grupoEditId: "", draftMiembros: new Set(),
+    locked: localStorage.getItem(LS.LOCKED) !== "false",
+    theme: localStorage.getItem(LS.THEME) || "night",
+    orient: localStorage.getItem(LS.ORIENT) || "auto",
+    searchValue: "", ultimoDatoIntentado: "", intentosFallidos: 0,
+    matchedOrders: [], matchedClient: "", matchedDni: "", matchedTel: "",
+    selectedOrderNums: new Set(),
+    pendingTicketParams: null,
+    pinBuffer: "", ticketTimer: null, inactivityTimer: null, toastTimer: null, tempCred: null
+  };
+
+  const $ = id => document.getElementById(id);
+
+  function mostrarMsgAdmin(msg, esError) {
+    const el = $("adminToast");
+    el.textContent = msg;
+    el.className = "alert-box show " + (esError ? "alert-err" : "alert-ok");
+    if (state.toastTimer) clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(() => el.classList.remove("show"), 6000);
+  }
+
+  function aplicarTemaYOrientacion() {
+    document.body.classList.toggle("theme-day", state.theme === "day");
+    document.body.classList.remove("rot-90", "rot-270", "is-vertical");
+    if (state.orient === "rot90") document.body.classList.add("rot-90", "is-vertical");
+    else if (state.orient === "rot270") document.body.classList.add("rot-270", "is-vertical");
+    else if (state.orient === "vertical") document.body.classList.add("is-vertical");
+    else if (window.innerHeight > window.innerWidth) document.body.classList.add("is-vertical");
+    if ($("selTema")) $("selTema").value = state.theme;
+    if ($("selOrientacion")) $("selOrientacion").value = state.orient;
+  }
+  window.addEventListener("resize", aplicarTemaYOrientacion);
+
+  function getLimaInfo() {
+    const now = new Date();
+    const parts = {};
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Lima", year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+    }).formatToParts(now).forEach(p => { parts[p.type] = p.value; });
+    const h = Number(parts.hour) % 24;
+    const saludo = h < 12 ? "Buenos días" : (h < 19 ? "Buenas tardes" : "Buenas noches");
+    return {
+      fechaISO: `${parts.year}-${parts.month}-${parts.day}`,
+      fechaCorta: `${parts.day}/${parts.month}/${parts.year} ${String(h).padStart(2, "0")}:${parts.minute}`,
+      hora: h, horaTexto: `${String(h).padStart(2, "0")}:${parts.minute}`, saludo
+    };
+  }
+
+  function slugifyKey(str) {
+    return String(str || "sin_nombre").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "item";
+  }
+
+  function normalizarTelefono(val) {
+    const d = String(val || "").replace(/\D+/g, "");
+    return (d.length === 11 && d.startsWith("51")) ? d.slice(2) : d;
+  }
+
+  function sha256Fallback(str) {
+    const bytes = new TextEncoder().encode(str);
+    const K = [
+      0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+      0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+      0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+      0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+      0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+      0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+      0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+      0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+    ];
+    let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    const bitLen = bytes.length * 8, padLen = ((bytes.length + 9 + 63) >> 6) << 6;
+    const buf = new Uint8Array(padLen); buf.set(bytes); buf[bytes.length] = 0x80;
+    const view = new DataView(buf.buffer);
+    view.setUint32(padLen - 4, bitLen >>> 0, false); view.setUint32(padLen - 8, Math.floor(bitLen / 0x100000000), false);
+    const W = new Uint32Array(64), rotr = (x, n) => (x >>> n) | (x << (32 - n));
+    for (let o = 0; o < padLen; o += 64) {
+      for (let i = 0; i < 16; i++) W[i] = view.getUint32(o + i * 4, false);
+      for (let i = 16; i < 64; i++) {
+        const s0 = rotr(W[i-15], 7) ^ rotr(W[i-15], 18) ^ (W[i-15] >>> 3);
+        const s1 = rotr(W[i-2], 17) ^ rotr(W[i-2], 19) ^ (W[i-2] >>> 10);
+        W[i] = (W[i-16] + s0 + W[i-7] + s1) >>> 0;
+      }
+      let [a,b,c,d,e,f,g,h] = H;
+      for (let i = 0; i < 64; i++) {
+        const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25), ch = (e & f) ^ (~e & g), t1 = (h + S1 + ch + K[i] + W[i]) >>> 0;
+        const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22), maj = (a & b) ^ (a & c) ^ (b & c), t2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      H = [(H[0]+a)>>>0,(H[1]+b)>>>0,(H[2]+c)>>>0,(H[3]+d)>>>0,(H[4]+e)>>>0,(H[5]+f)>>>0,(H[6]+g)>>>0,(H[7]+h)>>>0];
+    }
+    const out = new Uint8Array(32), dv = new DataView(out.buffer);
+    H.forEach((v, i) => dv.setUint32(i * 4, v, false));
+    return out;
+  }
+  async function sha256Bytes(str) {
+    if (window.crypto && crypto.subtle) return new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str)));
+    return sha256Fallback(str);
+  }
+  async function descifrarDatosEnc(encObj, claveSecreta) {
+    const keyBytes = await sha256Bytes(claveSecreta + ":" + encObj.n);
+    const bin = atob(encObj.d), cipherBytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) cipherBytes[i] = bin.charCodeAt(i);
+    const S = new Uint8Array(256); for (let i = 0; i < 256; i++) S[i] = i;
+    let j = 0;
+    for (let i = 0; i < 256; i++) { j = (j + S[i] + keyBytes[i % keyBytes.length]) & 255; const t = S[i]; S[i] = S[j]; S[j] = t; }
+    let i = 0; j = 0; const plain = new Uint8Array(cipherBytes.length);
+    for (let k = 0; k < cipherBytes.length; k++) {
+      i = (i + 1) & 255; j = (j + S[i]) & 255; const t = S[i]; S[i] = S[j]; S[j] = t;
+      plain[k] = cipherBytes[k] ^ S[(S[i] + S[j]) & 255];
+    }
+    return JSON.parse(new TextDecoder("utf-8").decode(plain));
+  }
+
+  async function cargarBaseOrdenes() {
+    const url = state.sistema.dataUrl || CFG.defaultDataUrl, key = state.sistema.dataKey || CFG.defaultDataKey || "";
+    if (!key) {
+      $("hdrSub").textContent = "Configura tu Grupo y clave en 🔒";
+      $("syncStatusBox").textContent = "Pendiente: ingresa CLAVE_CIFRADO_DATOS en Base JSON.";
+      return;
+    }
+    try {
+      const resp = await fetch(url + "?t=" + Date.now(), { cache: "no-store" });
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const encObj = await resp.json();
+      const payload = await descifrarDatosEnc(encObj, key);
+      state.ordenes = Array.isArray(payload.gh) ? payload.gh : [];
+      state.ultimaFotoTs = payload.actualizadoEn || encObj.ts || "";
+      const setSuc = new Set();
+      state.ordenes.forEach(o => { const s = String(o.Sucursal || "").trim(); if (s) setSuc.add(s); });
+      state.sucursalesDetectadas = Array.from(setSuc).sort((a, b) => a.localeCompare(b));
+      $("syncStatusBox").textContent = `OK · ${state.ordenes.length} órdenes · ${state.sucursalesDetectadas.length} sucursales · Foto: ${state.ultimaFotoTs}`;
+      actualizarCabecera();
+      if ($("modalAdmin").classList.contains("show")) renderTablaSucursales();
+    } catch (err) { $("syncStatusBox").textContent = "Error al leer/descifrar datos.enc.json: " + err.message; }
+  }
+
+  function iconoClima(code) { if (code === 0) return "☀️"; if (code <= 3) return "⛅"; if (code <= 48) return "🌫️"; if (code <= 67) return "🌧️"; if (code <= 82) return "🌦️"; return "⛈️"; }
+  async function actualizarClima() {
+    const grp = getGrupoActivo(), prov = (grp && grp.provinciaClima) || CFG.provinciasPeru[0];
+    if (!prov) return;
+    const cacheKey = "qtc_clima_" + prov.id;
+    try {
+      const cached = JSON.parse(localStorage.getItem(cacheKey) || "null");
+      if (cached && (Date.now() - cached.ts) < 30 * 60 * 1000) { mostrarClima(cached.temp, cached.code, prov.nombre); return; }
+      const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${prov.lat}&longitude=${prov.lon}&current=temperature_2m,weather_code&timezone=America/Lima`);
+      const j = await r.json();
+      if (j && j.current) {
+        const temp = Math.round(j.current.temperature_2m), code = j.current.weather_code;
+        localStorage.setItem(cacheKey, JSON.stringify({ temp, code, ts: Date.now() }));
+        mostrarClima(temp, code, prov.nombre);
+      }
+    } catch (e) {}
+  }
+  function mostrarClima(temp, code, nombre) { $("weatherIcon").textContent = iconoClima(code); $("weatherTemp").textContent = `${temp}°C`; $("weatherCity").textContent = nombre; $("weatherPill").style.display = "flex"; }
+  function iniciarReloj() { const tick = () => { $("clockLima").textContent = getLimaInfo().horaTexto; renderBannerAvisos(); }; tick(); setInterval(tick, 15000); }
+
+  function getGrupoActivo() {
+    if (state.grupoActivoId && state.grupos[state.grupoActivoId]) return state.grupos[state.grupoActivoId];
+    const keys = Object.keys(state.grupos);
+    if (keys.length) { state.grupoActivoId = keys[0]; localStorage.setItem(LS.GRUPO, state.grupoActivoId); return state.grupos[state.grupoActivoId]; }
+    return null;
+  }
+
+  function getAvisosVigentes(tipoTicket) {
+    const grp = getGrupoActivo(); if (!grp || !grp.avisos) return [];
+    const hoy = getLimaInfo().fechaISO, msgs = [];
+    const gen = grp.avisos.mensajeGeneral;
+    if (gen && gen.activo && gen.texto && (gen.alcance === "TODOS" || !tipoTicket || gen.alcance === tipoTicket)) msgs.push(gen.texto.trim());
+    (Array.isArray(grp.avisos.programados) ? grp.avisos.programados : Object.values(grp.avisos.programados || {})).forEach(p => {
+      if (!p || !p.activo || !p.texto) return;
+      if (p.inicio && hoy < p.inicio) return; if (p.fin && hoy > p.fin) return;
+      if (p.alcance === "TODOS" || !tipoTicket || p.alcance === tipoTicket) msgs.push(p.texto.trim());
+    });
+    return msgs;
+  }
+
+  function renderBannerAvisos() {
+    const msgs = getAvisosVigentes(null), bar = $("noticeBar");
+    if (msgs.length) { bar.textContent = "📢 " + msgs.join("  ·  "); bar.classList.add("show"); }
+    else bar.classList.remove("show");
+  }
+
+  function actualizarCabecera() {
+    const grp = getGrupoActivo();
+    $("hdrGrupo").textContent = grp ? grp.nombre : "Centro Técnico QTC (Sin grupo)";
+    $("hdrSub").textContent = state.ordenes.length ? `Sistema en línea · Base sincronizada (${state.ultimaFotoTs || "activa"})` : "Configura tu Grupo y clave en 🔒";
+    renderBannerAvisos(); actualizarClima();
+  }
+
+  function esOrdenEntregada(o) {
+    const efp = String(o.Estado_Final_Proceso || "").trim().toLowerCase(), area = String(o.Area || "").trim().toLowerCase();
+    return efp === "entregado" || area === "entrega" || Boolean(o.fin);
+  }
+  function esOrdenListaSalida(o) {
+    if (esOrdenEntregada(o)) return false;
+    return Boolean(o.sal) || String(o.Area || "").trim().toLowerCase() === "salida";
+  }
+  function evaluarSucursalOrden(nombreSucursal) {
+    const grp = getGrupoActivo(), sClean = String(nombreSucursal || "").trim();
+    if (!grp || !grp.sucursalesConfig) return { atiendeAqui: true, activarMsg: false, msg: "", esOtra: false };
+    const entry = grp.sucursalesConfig[slugifyKey(sClean)];
+    if (!entry) {
+      const tienePropia = Object.values(grp.sucursalesConfig).some(x => x && x.atiendeAqui);
+      return { atiendeAqui: !tienePropia, activarMsg: false, msg: "", esOtra: tienePropia };
+    }
+    return { atiendeAqui: entry.atiendeAqui !== false, activarMsg: Boolean(entry.activarMsg), msg: String(entry.msg || "").trim(), esOtra: entry.atiendeAqui === false };
+  }
+
+  function mostrarPantalla(id) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    $(id).classList.add("active");
+    if (state.ticketTimer) { clearInterval(state.ticketTimer); state.ticketTimer = null; }
+    reiniciarInactividad(id !== "scrHome");
+  }
+  function reiniciarInactividad(activo) {
+    if (state.inactivityTimer) clearTimeout(state.inactivityTimer);
+    if (!activo) return;
+    state.inactivityTimer = setTimeout(() => {
+      if (!$("modalAdmin").classList.contains("show")) { limpiarBusqueda(); mostrarPantalla("scrHome"); }
+    }, CFG.inactividadSegundos * 1000);
+  }
+  ["pointerdown", "keydown"].forEach(ev => {
+    document.addEventListener(ev, () => {
+      if (!$("scrHome").classList.contains("active") && !$("scrTicket").classList.contains("active")) reiniciarInactividad(true);
+    }, { passive: true });
+  });
+
+  // ============================================================
+  // IMPRESIÓN (COLA FIREBASE / PUENTE LOCAL / NAVEGADOR)
+  // ============================================================
+  function getUrlMovilTicket(grupoId, ticketId) {
+    let base = (state.printCfg.urlPublica || CFG.urlPublicaNetlify || "").trim().replace(/\/+$/, "");
+    if (!base) {
+      if (location.protocol.startsWith("http")) base = location.href.replace(/[^/]*$/, "").replace(/\/+$/, "");
+      else base = "https://turnos-qtc.netlify.app";
+    }
+    return `${base}/mi-turno.html?g=${encodeURIComponent(grupoId)}&t=${encodeURIComponent(ticketId)}`;
+  }
+
+  async function despacharImpresion(ticketObj, qrUrl, avisosList) {
+    const grp = getGrupoActivo();
+    const lima = getLimaInfo();
+    const job = {
+      codigo: ticketObj.codigo,
+      tipo: ticketObj.tipo === "I" ? "INGRESO DE EQUIPO" : "RETIRO / CONSULTA",
+      grupo: (grp && grp.nombre) || "Grupo QTC Perú",
+      fecha: lima.fechaCorta,
+      cliente: ticketObj.cliente || "",
+      dni: ticketObj.dni || "",
+      ordenes: (ticketObj.ordenes || []).map(o => `#${o.nro} ${o.equipo}`),
+      avisoOtraSucursal: ticketObj.otraSucursal ? (ticketObj.avisoSucursal || `Orden de otra sucursal: ${ticketObj.sucursalOrigen}`) : (ticketObj.avisoSucursal || ""),
+      avisos: avisosList || [],
+      pie: state.printCfg.pie || "Gracias por confiar en Grupo QTC Perú",
+      qrUrl: qrUrl || "",
+      ancho: Number(state.printCfg.ancho) || 80,
+      creadoTs: Date.now()
+    };
+
+    const metodo = state.printCfg.metodo || "firebase";
+    if (metodo === "firebase") {
+      await db.ref(`qtc_turnos/impresion/${state.grupoActivoId}`).push(job);
+    } else if (metodo === "local") {
+      const texto = [
+        "GRUPO QTC PERU",
+        job.grupo,
+        "--------------------------------",
+        `TURNO: ${job.codigo}`,
+        job.tipo,
+        `Fecha: ${job.fecha}`,
+        job.cliente ? `Cliente: ${job.cliente}` : "",
+        ...job.ordenes.map(l => "Equipo: " + l),
+        job.avisoOtraSucursal ? "AVISO: " + job.avisoOtraSucursal : "",
+        ...job.avisos.map(a => "NOTA: " + a),
+        "--------------------------------",
+        job.pie
+      ].filter(Boolean).join("\n");
+      fetch("http://localhost:8765/imprimir", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ texto, job })
+      }).catch(() => {});
+    } else if (metodo === "navegador") {
+      const area = $("printReceiptArea");
+      area.innerHTML = `
+        <div style="font-weight:900; font-size:16px;">GRUPO QTC PERÚ</div>
+        <div style="font-size:12px;">${job.grupo}</div>
+        <hr style="border-top:1px dashed #000;" />
+        <div style="font-size:11px;">${job.tipo}</div>
+        <div style="font-size:44px; font-weight:900; margin:6px 0;">${job.codigo}</div>
+        <div style="font-size:11px;">${job.fecha}</div>
+        ${job.cliente ? `<div style="margin-top:6px; font-weight:700;">${job.cliente}</div>` : ""}
+        ${job.ordenes.length ? `<div style="text-align:left; margin-top:6px;">${job.ordenes.map(o => "• " + o).join("<br>")}</div>` : ""}
+        ${job.avisoOtraSucursal ? `<div style="margin-top:6px; border:1px solid #000; padding:4px; font-weight:700;">${job.avisoOtraSucursal}</div>` : ""}
+        ${job.avisos.length ? `<div style="margin-top:6px; font-weight:700;">${job.avisos.join("<br>")}</div>` : ""}
+        <hr style="border-top:1px dashed #000;" />
+        <div style="font-size:10px;">${job.pie}</div>
+      `;
+      setTimeout(() => window.print(), 120);
+    }
+  }
+
+  // ============================================================
+  // PASO INTERMEDIO: PAPEL vs QR ECOLÓGICO + EMISIÓN ATÓMICA
+  // ============================================================
+  function solicitarEmisionTicket(params) {
+    if (!getGrupoActivo()) { alert("Primero crea y asigna un Grupo en Configuración (🔒)."); return; }
+    state.pendingTicketParams = params;
+    const modo = state.printCfg.modoEntrega || "ambos";
+    if (modo === "ambos") {
+      mostrarPantalla("scrModoEntrega");
+    } else if (modo === "solo_papel") {
+      confirmarEmisionFinal("papel");
+    } else if (modo === "solo_qr") {
+      confirmarEmisionFinal("qr");
+    } else {
+      confirmarEmisionFinal("pantalla");
+    }
+  }
+
+  $("btnElegirQr").addEventListener("click", () => confirmarEmisionFinal("qr"));
+  $("btnElegirPapel").addEventListener("click", () => confirmarEmisionFinal("papel"));
+  $("btnCancelarEntrega").addEventListener("click", () => { state.pendingTicketParams = null; limpiarBusqueda(); mostrarPantalla("scrHome"); });
+
+  async function confirmarEmisionFinal(canalEntrega) {
+    const p = state.pendingTicketParams;
+    if (!p) return;
+    state.pendingTicketParams = null;
+    const grp = getGrupoActivo();
+    const lima = getLimaInfo();
+
+    const cntRef = db.ref(`qtc_turnos/colas/${state.grupoActivoId}/contadores/${lima.fechaISO}/${p.tipo}`);
+    const tx = await cntRef.transaction(curr => (curr || 0) + 1);
+    const codigo = `${p.tipo}-${String(tx.snapshot.val()).padStart(2, "0")}`;
+
+    const tkRef = db.ref(`qtc_turnos/colas/${state.grupoActivoId}/tickets/${lima.fechaISO}`).push();
+    const tkId = tkRef.key;
+    const ahora = Date.now();
+
+    const ticketObj = {
+      id: tkId, codigo, tipo: p.tipo, estado: "espera", canalEntrega,
+      puestoAsignado: "", atendidoPor: "",
+      cliente: p.cliente || (p.sinDatos ? "Consulta sin datos" : "Cliente"),
+      dni: p.dni || "", telefono: p.telefono || "",
+      ordenes: p.ordenes || [], sinDatos: Boolean(p.sinDatos),
+      intentosAgotados: Boolean(p.intentosAgotados), datoIntentado: p.datoIntentado || "",
+      otraSucursal: Boolean(p.otraSucursal), sucursalOrigen: p.sucursalOrigen || "", avisoSucursal: p.avisoSucursal || "",
+      creadoTs: ahora, primerLlamadoTs: 0, llamadoTs: 0, finalizadoTs: 0, rellamarSeq: 0, pausado: false
+    };
+
+    // Guardar en rama privada + espejo seguro sin datos personales en qtc_publico (para mi-turno.html)
+    const updates = {};
+    updates[`qtc_turnos/colas/${state.grupoActivoId}/tickets/${lima.fechaISO}/${tkId}`] = ticketObj;
+    updates[`qtc_publico/${state.grupoActivoId}/tickets/${tkId}`] = {
+      id: tkId, codigo, tipo: p.tipo, estado: "espera", grupoNombre: grp.nombre || "Grupo QTC Perú",
+      fechaISO: lima.fechaISO, puestoAsignado: "", pausado: false, creadoTs: ahora, llamadoTs: 0, rellamarSeq: 0
+    };
+    updates[`qtc_publico/${state.grupoActivoId}/cola/${tkId}`] = {
+      codigo, tipo: p.tipo, estado: "espera", pausado: false, creadoTs: ahora
+    };
+    await db.ref().update(updates);
+
+    const avisos = getAvisosVigentes(p.tipo === "I" ? "INGRESO" : "RETIRO");
+    const qrUrl = getUrlMovilTicket(state.grupoActivoId, tkId);
+
+    // Si eligió papel, despachar impresión
+    if (canalEntrega === "papel") {
+      despacharImpresion(ticketObj, qrUrl, avisos).catch(() => {});
+    }
+
+    // Mostrar pantalla final
+    $("tkTipoLabel").textContent = p.tipo === "I" ? "⚡ TURNO DE INGRESO DE EQUIPO" : "⚡ TURNO DE RETIRO / CONSULTA";
+    $("tkCodigo").textContent = codigo;
+
+    if (canalEntrega === "qr") {
+      $("tkEcoWrap").style.display = "grid";
+      // Reiniciar animación del árbol
+      const oldSvg = $("ecoTreeSvg");
+      const clone = oldSvg.cloneNode(true);
+      oldSvg.parentNode.replaceChild(clone, oldSvg);
+
+      $("tkClientQrCanvas").innerHTML = "";
+      new QRCode($("tkClientQrCanvas"), { text: qrUrl, width: 170, height: 170, correctLevel: QRCode.CorrectLevel.M });
+      $("tkMensaje").textContent = "Escanea el QR con tu celular y toma asiento";
+    } else {
+      $("tkEcoWrap").style.display = "none";
+      $("tkMensaje").textContent = canalEntrega === "papel"
+        ? "🖨️ Retira tu ticket impreso y mantente atento a la pantalla TV"
+        : "Toma asiento y mantente atento a la pantalla TV";
+    }
+
+    if (p.ordenes && p.ordenes.length) {
+      $("tkDetalle").textContent = `${p.cliente} · ${p.ordenes.length} equipo(s): ` + p.ordenes.map(o => `#${o.nro} ${o.equipo}`).join(", ");
+    } else if (p.sinDatos) {
+      $("tkDetalle").textContent = p.intentosAgotados
+        ? `Derivado a recepción para búsqueda manual${p.datoIntentado ? " (dato ingresado: " + p.datoIntentado + ")" : ""}.`
+        : "Atención en recepción para ubicar tu orden manualmente.";
+    } else {
+      $("tkDetalle").textContent = "Nuestro equipo de recepción te llamará en breve.";
+    }
+
+    const boxOtra = $("tkAvisoOtraSucursal");
+    if (p.otraSucursal || p.avisoSucursal) {
+      boxOtra.textContent = "⚠️ " + (p.avisoSucursal || `Aviso: tu orden figura registrada en otra sucursal (${p.sucursalOrigen}). Recepción verificará tu caso al llamarte.`);
+      boxOtra.style.display = "block";
+    } else boxOtra.style.display = "none";
+
+    const boxGen = $("tkAvisoGeneral");
+    if (avisos.length) { boxGen.innerHTML = "📢 <b>Aviso importante:</b><br>" + avisos.map(a => "• " + a).join("<br>"); boxGen.style.display = "block"; }
+    else boxGen.style.display = "none";
+
+    mostrarPantalla("scrTicket");
+    const totalSeg = canalEntrega === "qr"
+      ? (CFG.duracionQrSegundos || 25)
+      : ((avisos.length || p.otraSucursal || p.avisoSucursal) ? CFG.duracionConAvisoSeg : CFG.duracionTicketSegundos);
+    let seg = totalSeg;
+    $("tkCountdown").textContent = seg;
+    $("tkProgressFill").style.transition = "none"; $("tkProgressFill").style.width = "100%";
+    requestAnimationFrame(() => {
+      $("tkProgressFill").style.transition = `width ${totalSeg}s linear`;
+      $("tkProgressFill").style.width = "0%";
+    });
+
+    state.ticketTimer = setInterval(() => {
+      seg--; $("tkCountdown").textContent = Math.max(0, seg);
+      if (seg <= 0) { clearInterval(state.ticketTimer); state.ticketTimer = null; limpiarBusqueda(); mostrarPantalla("scrHome"); }
+    }, 1000);
+  }
+
+  // EVENTOS INICIO / BÚSQUEDA / RETIRO
+  $("btnIngreso").addEventListener("click", () => solicitarEmisionTicket({ tipo: "I", cliente: "Ingreso de producto" }));
+  $("btnRetiro").addEventListener("click", () => { limpiarBusqueda(); mostrarPantalla("scrBuscar"); });
+  $("btnVolverHome1").addEventListener("click", () => { limpiarBusqueda(); mostrarPantalla("scrHome"); });
+  $("btnVolverBuscar").addEventListener("click", () => { limpiarBusqueda(); mostrarPantalla("scrBuscar"); });
+  $("btnTicketOk").addEventListener("click", () => { limpiarBusqueda(); mostrarPantalla("scrHome"); });
+
+  function setBotonDirectoVerde(activo) { $("btnDirectoSinDatos").classList.toggle("btn-direct-green", Boolean(activo)); }
+  function limpiarBusqueda() {
+    state.searchValue = ""; state.ultimoDatoIntentado = ""; state.intentosFallidos = 0;
+    state.matchedOrders = []; state.selectedOrderNums.clear();
+    setBotonDirectoVerde(false); actualizarDisplayBusqueda(); $("searchError").classList.remove("show");
+  }
+  function actualizarDisplayBusqueda() {
+    const el = $("searchDisplay");
+    if (!state.searchValue) { el.textContent = "Escribe con el teclado →"; el.classList.add("empty"); }
+    else { el.textContent = state.searchValue; el.classList.remove("empty"); }
+  }
+
+  $("searchKeypad").addEventListener("click", e => {
+    const btn = e.target.closest("button[data-k]"); if (!btn) return;
+    const k = btn.dataset.k;
+    if (k === "CLEAR") { state.searchValue = ""; $("searchError").classList.remove("show"); }
+    else if (k === "BACK") { state.searchValue = state.searchValue.slice(0, -1); }
+    else if (k === "SEARCH") { ejecutarBusqueda(); return; }
+    else if (state.searchValue.length < 15) { state.searchValue += k; setBotonDirectoVerde(false); $("searchError").classList.remove("show"); }
+    actualizarDisplayBusqueda();
+  });
+
+  $("btnDirectoSinDatos").addEventListener("click", () => {
+    solicitarEmisionTicket({ tipo: "R", sinDatos: true, intentosAgotados: false, datoIntentado: state.searchValue || state.ultimoDatoIntentado });
+  });
+
+  function ejecutarBusqueda() {
+    const q = state.searchValue.trim();
+    if (!q) { mostrarErrorBusqueda("Ingresa tu N.º de Orden, DNI/RUC o Celular."); setBotonDirectoVerde(true); return; }
+    const qDigits = q.replace(/\D+/g, ""), qTel = normalizarTelefono(qDigits);
+
+    const coincidencias = state.ordenes.filter(o => {
+      if (esOrdenEntregada(o)) return false;
+      const ordMatch = String(o.Numero_Orden || "").trim().toLowerCase() === q.toLowerCase();
+      const dniMatch = qDigits.length >= 8 && String(o.DNI || "").replace(/\D+/g, "") === qDigits;
+      const telMatch = qTel.length === 9 && normalizarTelefono(o.telefono) === qTel;
+      return ordMatch || dniMatch || telMatch;
+    });
+
+    if (!coincidencias.length) {
+      state.intentosFallidos++; state.ultimoDatoIntentado = q;
+      state.searchValue = ""; actualizarDisplayBusqueda(); setBotonDirectoVerde(true);
+      if (state.intentosFallidos >= 3) {
+        solicitarEmisionTicket({ tipo: "R", sinDatos: true, intentosAgotados: true, datoIntentado: q });
+        return;
+      }
+      mostrarErrorBusqueda(`No encontramos órdenes activas con "${q}" (Intento ${state.intentosFallidos} de 3). Intenta nuevamente o presiona el botón verde.`);
+      return;
+    }
+
+    setBotonDirectoVerde(false); state.intentosFallidos = 0;
+    state.matchedOrders = coincidencias;
+    state.matchedClient = coincidencias[0].Cliente || "Cliente";
+    state.matchedDni = coincidencias[0].DNI || "";
+    state.matchedTel = coincidencias[0].telefono || "";
+    state.selectedOrderNums.clear();
+    const listos = coincidencias.filter(esOrdenListaSalida);
+    if (listos.length === 1) state.selectedOrderNums.add(String(listos[0].Numero_Orden));
+    renderResultadosCliente();
+    mostrarPantalla("scrResultados");
+  }
+
+  function mostrarErrorBusqueda(msg) { const el = $("searchError"); el.textContent = msg; el.classList.add("show"); }
+
+  function renderResultadosCliente() {
+    $("resSaludo").textContent = `${getLimaInfo().saludo}, ${state.matchedClient}`;
+    const listos = state.matchedOrders.filter(esOrdenListaSalida);
+    const enProceso = state.matchedOrders.filter(o => !esOrdenListaSalida(o));
+    const ordenados = [...listos, ...enProceso];
+
+    $("btnMarcarTodos").style.display = listos.length > 1 ? "inline-flex" : "none";
+    $("btnConfirmarRetiro").style.display = listos.length > 0 ? "inline-flex" : "none";
+    $("btnConsultaSinListos").style.display = listos.length === 0 ? "inline-flex" : "none";
+
+    const avisosSuc = []; let hayOtraSuc = false;
+    ordenados.forEach(o => {
+      const ev = evaluarSucursalOrden(o.Sucursal);
+      if (ev.esOtra) hayOtraSuc = true;
+      if (ev.activarMsg && ev.msg && !avisosSuc.includes(ev.msg)) avisosSuc.push(ev.msg);
+    });
+    const banner = $("resOtraSucursalBanner");
+    if (hayOtraSuc || avisosSuc.length) {
+      const textos = [];
+      if (hayOtraSuc) textos.push("Detectamos órdenes registradas en otra sucursal. Igual puedes sacar tu ticket y recepción revisará tu caso.");
+      avisosSuc.forEach(m => textos.push(m));
+      banner.textContent = "⚠️ " + textos.join(" · "); banner.classList.add("show");
+    } else banner.classList.remove("show");
+
+    const cont = $("ordersList"); cont.innerHTML = "";
+    ordenados.forEach(o => {
+      const listo = esOrdenListaSalida(o), nro = String(o.Numero_Orden), selected = state.selectedOrderNums.has(nro);
+      const ev = evaluarSucursalOrden(o.Sucursal);
+      const equipo = [o.Marca, o.Modelo].filter(Boolean).join(" ") || o.Tipo || "Equipo";
+      const div = document.createElement("div");
+      div.className = `order-item ${listo ? "ready" : "locked"} ${selected ? "selected" : ""}`;
+      div.innerHTML = `
+        <div class="order-check">${listo ? (selected ? "✓" : "") : "🔒"}</div>
+        <div class="order-meta">
+          <div class="order-head">
+            <span>Orden #${nro} — ${equipo}</span>
+            ${listo ? '<span class="badge badge-green">LISTO PARA RETIRAR</span>' : `<span class="badge badge-gray">${o.Area || "En proceso"} · ${o.Estado || "Aún en taller"}</span>`}
+            ${ev.esOtra ? `<span class="badge badge-orange">Otra sucursal: ${o.Sucursal}</span>` : ""}
+          </div>
+          <div class="order-sub">Sucursal: ${o.Sucursal || "No especificada"}${o.Serie ? " · Serie: " + o.Serie : ""}</div>
+        </div>
+      `;
+      if (listo) div.addEventListener("click", () => { if (state.selectedOrderNums.has(nro)) state.selectedOrderNums.delete(nro); else state.selectedOrderNums.add(nro); renderResultadosCliente(); });
+      cont.appendChild(div);
+    });
+    $("resCounter").textContent = `${state.selectedOrderNums.size} de ${listos.length} equipo(s) listo(s) seleccionado(s)`;
+  }
+
+  $("btnMarcarTodos").addEventListener("click", () => { state.matchedOrders.filter(esOrdenListaSalida).forEach(o => state.selectedOrderNums.add(String(o.Numero_Orden))); renderResultadosCliente(); });
+  $("btnConsultaSinListos").addEventListener("click", () => {
+    const primera = state.matchedOrders[0] || {}, ev = evaluarSucursalOrden(primera.Sucursal);
+    solicitarEmisionTicket({
+      tipo: "R", cliente: state.matchedClient, dni: state.matchedDni, telefono: state.matchedTel,
+      ordenes: state.matchedOrders.map(o => ({ nro: String(o.Numero_Orden), marca: o.Marca || "", modelo: o.Modelo || "", equipo: [o.Marca, o.Modelo].filter(Boolean).join(" ") || o.Tipo || "Equipo", sucursal: o.Sucursal || "", area: o.Area || "", estado: o.Estado || "", enProceso: true })),
+      otraSucursal: ev.esOtra, sucursalOrigen: primera.Sucursal || "", avisoSucursal: ev.activarMsg ? ev.msg : ""
+    });
+  });
+  $("btnConfirmarRetiro").addEventListener("click", () => {
+    if (state.selectedOrderNums.size === 0) { alert("Toca al menos un equipo en verde para marcarlo antes de confirmar."); return; }
+    const elegidas = state.matchedOrders.filter(o => state.selectedOrderNums.has(String(o.Numero_Orden)));
+    let otraSuc = false; const sucs = new Set(), msgs = [];
+    elegidas.forEach(o => {
+      if (o.Sucursal) sucs.add(o.Sucursal);
+      const ev = evaluarSucursalOrden(o.Sucursal);
+      if (ev.esOtra) otraSuc = true;
+      if (ev.activarMsg && ev.msg && !msgs.includes(ev.msg)) msgs.push(ev.msg);
+    });
+    solicitarEmisionTicket({
+      tipo: "R", cliente: state.matchedClient, dni: state.matchedDni, telefono: state.matchedTel,
+      ordenes: elegidas.map(o => ({ nro: String(o.Numero_Orden), marca: o.Marca || "", modelo: o.Modelo || "", equipo: [o.Marca, o.Modelo].filter(Boolean).join(" ") || o.Tipo || "Equipo", sucursal: o.Sucursal || "", area: o.Area || "", estado: o.Estado || "" })),
+      otraSucursal: otraSuc, sucursalOrigen: Array.from(sucs).join(", "), avisoSucursal: msgs.join(" · ")
+    });
+  });
+
+  // CANDADO 🔒 SIGILOSO (10s -> OK 5s)
+  let lockTimer = null, lockStart = 0, lockTriggered = false;
+  const lockBtn = $("lockBtn");
+  lockBtn.addEventListener("contextmenu", e => e.preventDefault());
+  lockBtn.addEventListener("pointerdown", e => {
+    e.preventDefault(); lockStart = Date.now(); lockTriggered = false;
+    lockTimer = setTimeout(() => { lockTimer = null; lockTriggered = true; $("modalRecovery").classList.add("show"); }, 10000);
+  });
+  function soltarCandado() {
+    if (lockTimer) { clearTimeout(lockTimer); lockTimer = null; }
+    if (!lockTriggered && lockStart > 0 && (Date.now() - lockStart) < 1500) {
+      state.pinBuffer = ""; $("pinDisplay").textContent = "Ingresa PIN"; $("pinErr").classList.remove("show"); $("modalPin").classList.add("show");
+    }
+    lockStart = 0;
+  }
+  lockBtn.addEventListener("pointerup", soltarCandado);
+  lockBtn.addEventListener("pointercancel", soltarCandado);
+  lockBtn.addEventListener("pointerleave", () => { if (lockTimer) { clearTimeout(lockTimer); lockTimer = null; lockStart = 0; } });
+
+  $("btnClosePin").addEventListener("click", () => $("modalPin").classList.remove("show"));
+  $("pinKeypad").addEventListener("click", e => {
+    const b = e.target.closest("button[data-p]"); if (!b) return;
+    const p = b.dataset.p; $("pinErr").classList.remove("show");
+    if (p === "CLEAR") state.pinBuffer = "";
+    else if (p === "BACK") state.pinBuffer = state.pinBuffer.slice(0, -1);
+    else if (p === "OK") {
+      if (state.pinBuffer === (localStorage.getItem(LS.PIN) || CFG.defaultPin)) { $("modalPin").classList.remove("show"); abrirAdmin(); }
+      else { $("pinErr").textContent = "PIN incorrecto."; $("pinErr").classList.add("show"); state.pinBuffer = ""; }
+    } else if (state.pinBuffer.length < 10) state.pinBuffer += p;
+    $("pinDisplay").textContent = state.pinBuffer ? "•".repeat(state.pinBuffer.length) : "Ingresa PIN";
+  });
+
+  let okTimer = null, okUnlocked = false;
+  $("btnCloseRecovery").addEventListener("click", () => $("modalRecovery").classList.remove("show"));
+  const holdOkBtn = $("holdOkBtn");
+  holdOkBtn.addEventListener("contextmenu", e => e.preventDefault());
+  holdOkBtn.addEventListener("pointerdown", e => {
+    e.preventDefault(); okUnlocked = false;
+    okTimer = setTimeout(() => { okTimer = null; okUnlocked = true; $("modalRecovery").classList.remove("show"); abrirAdmin(); }, 5000);
+  });
+  function soltarOk() { if (okTimer) { clearTimeout(okTimer); okTimer = null; if (!okUnlocked) $("modalRecovery").classList.remove("show"); } }
+  holdOkBtn.addEventListener("pointerup", soltarOk);
+  holdOkBtn.addEventListener("pointercancel", soltarOk);
+  holdOkBtn.addEventListener("pointerleave", () => { if (okTimer) { clearTimeout(okTimer); okTimer = null; } });
+
+  function aplicarEstadoBloqueo() {
+    document.body.classList.toggle("locked-mode", state.locked);
+    $("lockBtn").classList.toggle("unlocked", !state.locked);
+    $("lockIcon").textContent = state.locked ? "🔒" : "🔓";
+    $("btnToggleLock").textContent = state.locked ? "🔓 Desbloquear pantalla" : "🔒 Bloquear pantalla";
+    $("lockStateText").textContent = state.locked ? "Estado: BLOQUEADA (usa iniciar_kiosco.bat para ocultar la X del navegador)." : "Estado: DESBLOQUEADA.";
+    localStorage.setItem(LS.LOCKED, String(state.locked));
+    verificarGuardFullscreen();
+  }
+  function entrarFullscreen() { const el = document.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen; if (req) req.call(el).catch(() => {}); }
+  function verificarGuardFullscreen() {
+    const enFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    const open = $("modalAdmin").classList.contains("show") || $("modalLogin").classList.contains("show");
+    if (state.locked && !enFs && !open && state._fsWasActive) $("fsGuard").classList.add("show");
+    else $("fsGuard").classList.remove("show");
+    if (enFs) state._fsWasActive = true;
+  }
+  document.addEventListener("fullscreenchange", verificarGuardFullscreen);
+  $("btnReFullscreen").addEventListener("click", () => { entrarFullscreen(); $("fsGuard").classList.remove("show"); });
+  document.addEventListener("contextmenu", e => { if (state.locked) e.preventDefault(); });
+  document.addEventListener("keydown", e => {
+    if (!state.locked) return;
+    const k = e.key.toLowerCase();
+    if (e.key === "F12" || (e.ctrlKey && ["r", "u", "s", "p", "i", "j"].includes(k))) e.preventDefault();
+  });
+
+  // ADMIN PANEL
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active"); $(btn.dataset.tab).classList.add("active");
+      if (btn.dataset.tab === "tabSucursales") renderTablaSucursales();
+      if (btn.dataset.tab === "tabAvisos") renderAvisosAdmin();
+      if (btn.dataset.tab === "tabImpresora") renderImpresoraAdmin();
+      if (btn.dataset.tab === "tabReportes") renderReportesAdmin();
+    });
+  });
+
+  function poblarHorasReporte() {
+    $("repHora").innerHTML = Array.from({ length: 24 }, (_, h) => `<option value="${h}">${String(h).padStart(2, "0")}:00</option>`).join("");
+  }
+
+  function abrirAdmin() {
+    $("adminToast").classList.remove("show");
+    poblarSelectProvincias(); poblarHorasReporte(); poblarSelectGrupos();
+    cargarEditorGrupo(state.grupoEditId || state.grupoActivoId);
+    renderTablaSucursales(); renderAvisosAdmin(); renderImpresoraAdmin(); renderReportesAdmin();
+    $("sysDataUrl").value = state.sistema.dataUrl || CFG.defaultDataUrl;
+    $("sysDataKey").value = state.sistema.dataKey || "";
+    aplicarTemaYOrientacion(); aplicarEstadoBloqueo();
+    $("modalAdmin").classList.add("show"); $("fsGuard").classList.remove("show");
+  }
+  $("btnCloseAdmin").addEventListener("click", () => { $("modalAdmin").classList.remove("show"); verificarGuardFullscreen(); });
+  $("btnExpandir").addEventListener("click", entrarFullscreen);
+  $("btnToggleLock").addEventListener("click", () => { state.locked = !state.locked; aplicarEstadoBloqueo(); });
+  $("btnForceSync").addEventListener("click", cargarBaseOrdenes);
+  $("selTema").addEventListener("change", e => { state.theme = e.target.value; localStorage.setItem(LS.THEME, state.theme); aplicarTemaYOrientacion(); });
+  $("selOrientacion").addEventListener("change", e => { state.orient = e.target.value; localStorage.setItem(LS.ORIENT, state.orient); aplicarTemaYOrientacion(); });
+  $("btnSavePin").addEventListener("click", () => {
+    const np = $("inpNewPin").value.replace(/\D+/g, "");
+    if (np.length < 4) { mostrarMsgAdmin("El PIN debe tener al menos 4 números.", true); return; }
+    localStorage.setItem(LS.PIN, np); $("inpNewPin").value = ""; mostrarMsgAdmin("✅ PIN actualizado solo para esta pantalla.", false);
+  });
+  $("selGrupoLocal").addEventListener("change", e => { state.grupoActivoId = e.target.value; localStorage.setItem(LS.GRUPO, state.grupoActivoId); actualizarCabecera(); renderTablaSucursales(); renderAvisosAdmin(); });
+
+  function poblarSelectProvincias() { $("grpProvincia").innerHTML = CFG.provinciasPeru.map(p => `<option value="${p.id}">${p.nombre}</option>`).join(""); }
+  function poblarSelectGrupos() {
+    const keys = Object.keys(state.grupos);
+    const opts = keys.length ? keys.map(k => `<option value="${k}">${state.grupos[k].nombre || k}</option>`).join("") : `<option value="">-- Sin grupos creados --</option>`;
+    $("selGrupoLocal").innerHTML = opts; $("selGrupoEdit").innerHTML = opts;
+    if (state.grupoActivoId && state.grupos[state.grupoActivoId]) $("selGrupoLocal").value = state.grupoActivoId;
+    if (state.grupoEditId && state.grupos[state.grupoEditId]) $("selGrupoEdit").value = state.grupoEditId;
+    else if (keys.length) { state.grupoEditId = state.grupoActivoId || keys[0]; $("selGrupoEdit").value = state.grupoEditId; }
+  }
+  $("selGrupoEdit").addEventListener("change", e => cargarEditorGrupo(e.target.value));
+  $("btnNuevoGrupo").addEventListener("click", () => {
+    state.grupoEditId = ""; state.draftMiembros = new Set(); $("grpNombre").value = ""; $("grpProvincia").value = CFG.provinciasPeru[0].id;
+    $("grpPostSaveBox").style.display = "none"; $("qrArea").style.display = "none"; renderListaEstaciones(); $("grpNombre").focus();
+  });
+
+  function cargarEditorGrupo(id) {
+    state.grupoEditId = id || ""; const g = state.grupos[id]; $("qrArea").style.display = "none";
+    state.draftMiembros = new Set(Object.keys((g && g.miembros) || {}).filter(k => g.miembros[k]));
+    if (!g) { $("grpNombre").value = ""; $("grpProvincia").value = CFG.provinciasPeru[0].id; $("grpPostSaveBox").style.display = "none"; renderListaEstaciones(); return; }
+    $("grpNombre").value = g.nombre || ""; $("grpProvincia").value = (g.provinciaClima && g.provinciaClima.id) || CFG.provinciasPeru[0].id;
+    $("grpPostSaveBox").style.display = "block"; renderListaEstaciones();
+  }
+
+  function renderListaEstaciones() {
+    const cont = $("stationsList"), entries = Object.entries(state.estaciones || {});
+    if (!entries.length) { cont.innerHTML = `<div class="muted" style="padding:10px; background:var(--input-bg); border-radius:10px;">Aún no hay PCs de recepción conectadas.</div>`; $("dupStationWarn").classList.remove("show"); return; }
+    cont.innerHTML = "";
+    entries.forEach(([pcId, st]) => {
+      const checked = state.draftMiembros.has(pcId);
+      const otroGrupo = st.grupoId && st.grupoId !== state.grupoEditId && state.grupos[st.grupoId] ? ` (en ${state.grupos[st.grupoId].nombre})` : "";
+      const row = document.createElement("label"); row.className = "station-chip";
+      row.innerHTML = `<div><b>${st.apodo || pcId}</b> · <span style="color:var(--qtc-orange);">${st.etiquetaPuesto || "Ventanilla"} ${st.puesto || "?"}</span><span class="muted">${otroGrupo}</span></div><input type="checkbox" data-pc="${pcId}" ${checked ? "checked" : ""} />`;
+      const cb = row.querySelector("input");
+      cb.addEventListener("change", () => { if (cb.checked) state.draftMiembros.add(pcId); else state.draftMiembros.delete(pcId); validarDuplicadosVentanilla(); });
+      cont.appendChild(row);
+    });
+    validarDuplicadosVentanilla();
+  }
+
+  function validarDuplicadosVentanilla() {
+    const vistos = {}, dups = [];
+    state.draftMiembros.forEach(pcId => {
+      const st = state.estaciones[pcId]; if (!st || !st.puesto) return;
+      const p = String(st.puesto).trim().toUpperCase();
+      if (vistos[p]) dups.push(`Ventanilla "${p}" (${vistos[p]} y ${st.apodo})`); else vistos[p] = st.apodo || pcId;
+    });
+    const w = $("dupStationWarn");
+    if (dups.length) { w.textContent = "⚠️ Ventanilla repetida en este Grupo: " + dups.join(", "); w.classList.add("show"); } else w.classList.remove("show");
+  }
+
+  $("btnGuardarGrupo").addEventListener("click", async () => {
+    const nombre = $("grpNombre").value.trim();
+    if (!nombre) { mostrarMsgAdmin("Escribe un nombre en 'Nombre del Grupo / Local' antes de guardar.", true); $("grpNombre").focus(); return; }
+    const btn = $("btnGuardarGrupo"); btn.disabled = true;
+    try {
+      const id = state.grupoEditId || ("grp_" + slugifyKey(nombre) + "_" + Date.now().toString(36).slice(-4));
+      const prov = CFG.provinciasPeru.find(p => p.id === $("grpProvincia").value) || CFG.provinciasPeru[0];
+      const miembros = {}; state.draftMiembros.forEach(pcId => { miembros[pcId] = true; });
+      const existente = state.grupos[id] || {}, updates = {};
+      updates[`grupos/${id}/nombre`] = nombre; updates[`grupos/${id}/provinciaClima`] = prov; updates[`grupos/${id}/miembros`] = miembros;
+      if (!existente.sucursalesConfig) updates[`grupos/${id}/sucursalesConfig`] = {};
+      if (!existente.avisos) updates[`grupos/${id}/avisos`] = { mensajeGeneral: { activo: false, alcance: "TODOS", texto: "" }, programados: [] };
+      Object.keys(state.estaciones || {}).forEach(pcId => {
+        if (miembros[pcId]) updates[`estaciones/${pcId}/grupoId`] = id;
+        else if (state.estaciones[pcId].grupoId === id) updates[`estaciones/${pcId}/grupoId`] = "";
+      });
+      await db.ref("qtc_turnos").update(updates);
+      state.grupoEditId = id;
+      if (!state.grupoActivoId || !state.grupos[state.grupoActivoId]) { state.grupoActivoId = id; localStorage.setItem(LS.GRUPO, id); }
+      $("grpPostSaveBox").style.display = "block";
+      poblarSelectGrupos(); actualizarCabecera(); renderTablaSucursales(); renderAvisosAdmin();
+      mostrarMsgAdmin(`✅ Grupo "${nombre}" guardado y vinculado.`, false);
+    } catch (err) { mostrarMsgAdmin("Error al guardar Grupo: " + err.message, true); }
+    finally { btn.disabled = false; }
+  });
+
+  $("btnUsarAqui").addEventListener("click", () => {
+    if (!state.grupoEditId) return;
+    state.grupoActivoId = state.grupoEditId; localStorage.setItem(LS.GRUPO, state.grupoActivoId);
+    poblarSelectGrupos(); actualizarCabecera(); renderTablaSucursales(); renderAvisosAdmin();
+    mostrarMsgAdmin("✅ Esta pantalla ahora opera con el Grupo seleccionado.", false);
+  });
+  $("btnAbrirTvGrupo").addEventListener("click", () => {
+    if (!state.grupoEditId) return;
+    window.open(`${location.href.replace(/[^/]*$/, "")}tv.html?grupo=${encodeURIComponent(state.grupoEditId)}`, "_blank");
+  });
+
+  function generarQrActivacion(archivoDestino, titulo) {
+    if (!state.grupoEditId) return;
+    let cred = state.tempCred || JSON.parse(sessionStorage.getItem(LS.LAST_CRED) || "null");
+    if (!cred) {
+      const email = prompt("Confirma el correo técnico de Firebase:", auth.currentUser ? auth.currentUser.email : ""); if (!email) return;
+      const pass = prompt("Confirma la contraseña del usuario técnico:"); if (!pass) return;
+      cred = { e: email.trim(), p: pass }; state.tempCred = cred; sessionStorage.setItem(LS.LAST_CRED, JSON.stringify(cred));
+    }
+    const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ e: cred.e, p: cred.p, g: state.grupoEditId }))));
+    const link = `${location.href.replace(/[^/]*$/, "")}${archivoDestino}#activate=${payload}`;
+    $("qrTitle").textContent = titulo; $("qrLinkInput").value = link; $("qrCanvas").innerHTML = "";
+    new QRCode($("qrCanvas"), { text: link, width: 210, height: 210, correctLevel: QRCode.CorrectLevel.M });
+    $("qrArea").style.display = "block";
+  }
+  $("btnGenQrKiosco").addEventListener("click", () => generarQrActivacion("kiosco.html", "QR de activación automática — KIOSCO"));
+  $("btnGenQrTv").addEventListener("click", () => generarQrActivacion("tv.html", "QR de activación automática — PANTALLA TV"));
+  $("btnCopyQrLink").addEventListener("click", () => { $("qrLinkInput").select(); navigator.clipboard && navigator.clipboard.writeText($("qrLinkInput").value); mostrarMsgAdmin("📋 Enlace copiado.", false); });
+
+  // SUCURSALES
+  function renderTablaSucursales() {
+    const grp = getGrupoActivo();
+    $("lblGrupoSuc").textContent = grp ? grp.nombre : "(Crea y guarda un Grupo primero)";
+    const tbody = $("sucTableBody"); tbody.innerHTML = "";
+    const saved = (grp && grp.sucursalesConfig) || {}, nombres = new Map();
+    state.sucursalesDetectadas.forEach(s => nombres.set(slugifyKey(s), s));
+    Object.entries(saved).forEach(([k, v]) => { if (v && v.nombreOriginal) nombres.set(k, v.nombreOriginal); });
+    if (!nombres.size) { tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:16px; color:var(--muted);">Aún no hay sucursales cargadas desde datos.enc.json.</td></tr>`; return; }
+    let idx = 1;
+    nombres.forEach((nombre, key) => agregarFilaSucursal(idx++, key, nombre, saved[key] || { nombreOriginal: nombre, atiendeAqui: true, activarMsg: false, msg: "" }));
+  }
+  function agregarFilaSucursal(itemNum, key, nombre, cfg) {
+    const tr = document.createElement("tr"); tr.dataset.key = key; tr.dataset.nombre = nombre;
+    tr.innerHTML = `<td style="text-align:center; font-weight:700;">${itemNum}</td><td style="font-weight:700;">${nombre}</td><td style="text-align:center;"><input type="checkbox" class="sc-atiende" ${cfg.atiendeAqui !== false ? "checked" : ""} style="width:18px; height:18px;" /></td><td style="text-align:center;"><input type="checkbox" class="sc-actmsg" ${cfg.activarMsg ? "checked" : ""} style="width:18px; height:18px;" /></td><td><input type="text" class="sc-msg" value="${(cfg.msg || "").replace(/"/g, "&quot;")}" placeholder="Ej. Esta orden corresponde a otra sede..." /></td>`;
+    $("sucTableBody").appendChild(tr);
+  }
+  $("btnAddManualSuc").addEventListener("click", () => {
+    const nombre = prompt("Nombre exacto de la sucursal:"); if (!nombre || !nombre.trim()) return;
+    const n = nombre.trim(), k = slugifyKey(n);
+    if (document.querySelector(`#sucTableBody tr[data-key="${k}"]`)) { mostrarMsgAdmin("Esa sucursal ya está en la tabla.", true); return; }
+    agregarFilaSucursal($("sucTableBody").children.length + 1, k, n, { nombreOriginal: n, atiendeAqui: false, activarMsg: true, msg: "" });
+  });
+  $("btnGuardarSucursales").addEventListener("click", async () => {
+    if (!state.grupoActivoId) { mostrarMsgAdmin("Primero crea y guarda un Grupo.", true); return; }
+    try {
+      const map = {};
+      document.querySelectorAll("#sucTableBody tr[data-key]").forEach(tr => {
+        map[tr.dataset.key] = { nombreOriginal: tr.dataset.nombre, atiendeAqui: tr.querySelector(".sc-atiende").checked, activarMsg: tr.querySelector(".sc-actmsg").checked, msg: tr.querySelector(".sc-msg").value.trim() };
+      });
+      await db.ref(`qtc_turnos/grupos/${state.grupoActivoId}/sucursalesConfig`).set(map);
+      mostrarMsgAdmin("✅ Tabla de sucursales guardada.", false);
+    } catch (err) { mostrarMsgAdmin("Error: " + err.message, true); }
+  });
+
+  // AVISOS
+  function renderAvisosAdmin() {
+    const grp = getGrupoActivo(); $("lblGrupoAvi").textContent = grp ? grp.nombre : "(Crea un grupo primero)";
+    const avi = (grp && grp.avisos) || {}, gen = avi.mensajeGeneral || {};
+    $("aviGenActivo").checked = Boolean(gen.activo); $("aviGenAlcance").value = gen.alcance || "TODOS"; $("aviGenTexto").value = gen.texto || "";
+    const tbody = $("progTableBody"); tbody.innerHTML = "";
+    (Array.isArray(avi.programados) ? avi.programados : Object.values(avi.programados || {})).forEach(p => agregarFilaProgramado(p));
+  }
+  function agregarFilaProgramado(p = {}) {
+    const hoy = getLimaInfo().fechaISO, tr = document.createElement("tr");
+    tr.innerHTML = `<td><input type="date" class="pr-ini" value="${p.inicio || hoy}" /></td><td><input type="date" class="pr-fin" value="${p.fin || hoy}" /></td><td><select class="pr-alc"><option value="TODOS" ${(!p.alcance || p.alcance === "TODOS") ? "selected" : ""}>Todos</option><option value="INGRESO" ${p.alcance === "INGRESO" ? "selected" : ""}>Ingreso</option><option value="RETIRO" ${p.alcance === "RETIRO" ? "selected" : ""}>Retiro</option></select></td><td style="text-align:center;"><input type="checkbox" class="pr-act" ${p.activo !== false ? "checked" : ""} style="width:18px; height:18px;" /></td><td><input type="text" class="pr-txt" value="${(p.texto || "").replace(/"/g, "&quot;")}" placeholder="Ej. Feriado: atención hasta la 1:00 PM" /></td><td><button class="btn btn-danger" style="padding:6px 10px; font-size:12px;" onclick="this.closest('tr').remove()">✕</button></td>`;
+    $("progTableBody").appendChild(tr);
+  }
+  $("btnAddProgramado").addEventListener("click", () => agregarFilaProgramado({}));
+  $("btnGuardarAvisos").addEventListener("click", async () => {
+    if (!state.grupoActivoId) { mostrarMsgAdmin("Crea y guarda un Grupo primero.", true); return; }
+    try {
+      const programados = [];
+      document.querySelectorAll("#progTableBody tr").forEach((tr, i) => {
+        const txt = tr.querySelector(".pr-txt").value.trim(); if (!txt) return;
+        programados.push({ id: "p_" + i, inicio: tr.querySelector(".pr-ini").value, fin: tr.querySelector(".pr-fin").value, alcance: tr.querySelector(".pr-alc").value, activo: tr.querySelector(".pr-act").checked, texto: txt });
+      });
+      await db.ref(`qtc_turnos/grupos/${state.grupoActivoId}/avisos`).set({
+        mensajeGeneral: { activo: $("aviGenActivo").checked, alcance: $("aviGenAlcance").value, texto: $("aviGenTexto").value.trim() },
+        programados
+      });
+      mostrarMsgAdmin("✅ Avisos guardados.", false);
+    } catch (err) { mostrarMsgAdmin("Error: " + err.message, true); }
+  });
+
+  // IMPRESORA Y QR
+  function renderImpresoraAdmin() {
+    $("impModoEntrega").value = state.printCfg.modoEntrega || "ambos";
+    $("impMetodo").value = state.printCfg.metodo || "firebase";
+    $("impAncho").value = String(state.printCfg.ancho || "80");
+    $("impUrlPublica").value = state.printCfg.urlPublica || CFG.urlPublicaNetlify || "";
+    $("impPie").value = state.printCfg.pie || "";
+  }
+  $("btnGuardarImpresora").addEventListener("click", () => {
+    state.printCfg = {
+      modoEntrega: $("impModoEntrega").value, metodo: $("impMetodo").value,
+      ancho: $("impAncho").value, urlPublica: $("impUrlPublica").value.trim().replace(/\/+$/, ""),
+      pie: $("impPie").value.trim()
+    };
+    localStorage.setItem(LS.PRINT_CFG, JSON.stringify(state.printCfg));
+    mostrarMsgAdmin("✅ Configuración de Impresora y QR guardada en esta pantalla.", false);
+  });
+  $("btnProbarTicket").addEventListener("click", async () => {
+    if (!state.grupoActivoId) { mostrarMsgAdmin("Primero crea y selecciona un Grupo.", true); return; }
+    await despacharImpresion({ codigo: "T-00", tipo: "R", cliente: "PRUEBA DE IMPRESION QTC", ordenes: [{ nro: "5986", equipo: "Equipo de prueba" }] }, getUrlMovilTicket(state.grupoActivoId, "prueba"), getAvisosVigentes("TODOS"));
+    mostrarMsgAdmin("🖨️ Ticket de prueba enviado.", false);
+  });
+
+  // REPORTES Y CORREOS MÚLTIPLES
+  function actualizarCamposFrecuencia() {
+    const f = $("repFrecuencia").value;
+    $("repDiaSemWrap").style.display = f === "SEMANAL" ? "flex" : "none";
+    $("repDiaMesWrap").style.display = f === "MENSUAL" ? "flex" : "none";
+  }
+  $("repFrecuencia").addEventListener("change", actualizarCamposFrecuencia);
+
+  function renderReportesAdmin() {
+    const r = state.reportesConfig || {};
+    $("repActivo").checked = Boolean(r.activo);
+    $("repCorreos").value = r.correos || "";
+    $("repFrecuencia").value = r.frecuencia || "DIARIO";
+    $("repHora").value = String(r.hora !== undefined ? r.hora : 21);
+    $("repDiaSem").value = String(r.diaSemana !== undefined ? r.diaSemana : 5);
+    $("repDiaMes").value = String(r.diaMes || 1);
+    $("repLimpiarFb").checked = r.limpiarFirebase !== false;
+    $("repUltimoEnvio").textContent = "Último respaldo ejecutado: " + (r.ultimoEnvio || "Aún sin ejecutar");
+    actualizarCamposFrecuencia();
+  }
+  $("btnGuardarReportes").addEventListener("click", async () => {
+    try {
+      const cfg = {
+        activo: $("repActivo").checked,
+        correos: $("repCorreos").value.trim(),
+        frecuencia: $("repFrecuencia").value,
+        hora: Number($("repHora").value),
+        diaSemana: Number($("repDiaSem").value),
+        diaMes: Math.max(1, Math.min(31, Number($("repDiaMes").value) || 1)),
+        limpiarFirebase: $("repLimpiarFb").checked,
+        ultimoEnvio: (state.reportesConfig && state.reportesConfig.ultimoEnvio) || ""
+      };
+      await db.ref("qtc_turnos/reportesConfig").set(cfg);
+      mostrarMsgAdmin("✅ Programación de reportes y correos guardada en la nube.", false);
+    } catch (err) { mostrarMsgAdmin("Error al guardar reportes: " + err.message, true); }
+  });
+
+  // SISTEMA
+  $("btnSaveSistema").addEventListener("click", async () => {
+    const dataUrl = $("sysDataUrl").value.trim() || CFG.defaultDataUrl, dataKey = $("sysDataKey").value.trim();
+    if (!dataKey) { mostrarMsgAdmin("Pega tu CLAVE_CIFRADO_DATOS.", true); return; }
+    try { await db.ref("qtc_turnos/sistema").set({ dataUrl, dataKey }); mostrarMsgAdmin("✅ Clave guardada. Recargando órdenes...", false); cargarBaseOrdenes(); }
+    catch (err) { mostrarMsgAdmin("Error: " + err.message, true); }
+  });
+
+  // AUTH + ACTIVACIÓN QR
+  async function procesarActivacionUrl() {
+    const params = new URLSearchParams(location.search);
+    if (params.get("grupo")) { state.grupoActivoId = params.get("grupo"); localStorage.setItem(LS.GRUPO, state.grupoActivoId); }
+    if (location.hash && location.hash.startsWith("#activate=")) {
+      try {
+        const obj = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice("#activate=".length)))));
+        history.replaceState(null, "", location.pathname + location.search);
+        if (obj.g) { state.grupoActivoId = obj.g; localStorage.setItem(LS.GRUPO, obj.g); }
+        if (obj.e && obj.p) { await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); await auth.signInWithEmailAndPassword(obj.e, obj.p); }
+      } catch (err) {}
+    }
+  }
+  $("btnDoLogin").addEventListener("click", async () => {
+    const email = $("loginEmail").value.trim(), pass = $("loginPass").value; $("loginErr").classList.remove("show");
+    try {
+      await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+      await auth.signInWithEmailAndPassword(email, pass);
+      state.tempCred = { e: email, p: pass }; sessionStorage.setItem(LS.LAST_CRED, JSON.stringify(state.tempCred));
+      $("modalLogin").classList.remove("show");
+    } catch (err) { $("loginErr").textContent = "Error: " + err.message; $("loginErr").classList.add("show"); }
+  });
+  $("btnLogout").addEventListener("click", async () => { if (!confirm("¿Cerrar sesión en esta pantalla?")) return; await auth.signOut(); $("modalAdmin").classList.remove("show"); });
+
+  let listenersIniciados = false;
+  function iniciarListenersFirebase() {
+    if (listenersIniciados) return;
+    listenersIniciados = true;
+    db.ref("qtc_turnos/sistema").on("value", snap => {
+      const val = snap.val() || {};
+      state.sistema = { dataUrl: val.dataUrl || CFG.defaultDataUrl, dataKey: val.dataKey || CFG.defaultDataKey || "" };
+      cargarBaseOrdenes();
+    });
+    db.ref("qtc_turnos/grupos").on("value", snap => {
+      state.grupos = snap.val() || {}; poblarSelectGrupos(); actualizarCabecera();
+      if ($("modalAdmin").classList.contains("show")) { renderTablaSucursales(); renderAvisosAdmin(); }
+    });
+    db.ref("qtc_turnos/estaciones").on("value", snap => {
+      state.estaciones = snap.val() || {};
+      if ($("modalAdmin").classList.contains("show")) renderListaEstaciones();
+    });
+    db.ref("qtc_turnos/reportesConfig").on("value", snap => {
+      if (snap.val()) state.reportesConfig = snap.val();
+      if ($("modalAdmin").classList.contains("show")) renderReportesAdmin();
+    });
+    setInterval(cargarBaseOrdenes, CFG.refreshJsonMinutos * 60 * 1000);
+  }
+
+  iniciarReloj(); aplicarTemaYOrientacion(); aplicarEstadoBloqueo();
+  procesarActivacionUrl().then(() => {
+    auth.onAuthStateChanged(user => {
+      state.user = user;
+      if (user) { $("modalLogin").classList.remove("show"); iniciarListenersFirebase(); }
+      else $("modalLogin").classList.add("show");
+    });
+  });
+})();
+</script>
+</body>
+</html>
