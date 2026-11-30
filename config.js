@@ -13,7 +13,7 @@ window.QTC_TURNERO_CONFIG = {
 
   // Cuando subas a Netlify, pega tu dominio aquí (ej. "https://turnos-qtc.netlify.app")
   // Si lo dejas vacío "", se detecta solo cuando ya está publicado en Netlify.
-  urlPublicaNetlify: "",
+  urlPublicaNetlify: "https://oficialhonor2021-cell.github.io/turnos-qtc",
 
   defaultDataUrl: "https://raw.githubusercontent.com/oficialhonor2021-cell/ges-datos/main/datos.enc.json",
   defaultPin: "2222",
