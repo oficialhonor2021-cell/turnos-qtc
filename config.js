@@ -3,7 +3,7 @@
 // ============================================================
 
 window.QTC_TURNERO_CONFIG = {
-  firebase: {
+firebase: {
     apiKey: "AIzaSyC-zn3L3n07exWVpQKp0molVfsMl36xjPA",
     authDomain: "qtc-turnero.firebaseapp.com",
     databaseURL: "https://qtc-turnero-default-rtdb.firebaseio.com",
@@ -11,9 +11,11 @@ window.QTC_TURNERO_CONFIG = {
     appId: "1:663783123924:web:0b1aafa48ab0ee3076c441"
   },
 
-  // Cuando subas a Netlify, pega tu dominio aquí (ej. "https://turnos-qtc.netlify.app")
-  // Si lo dejas vacío "", se detecta solo cuando ya está publicado en Netlify.
+  // Dominio público en GitHub Pages (sin "/" al final)
   urlPublicaNetlify: "https://oficialhonor2021-cell.github.io/turnos-qtc",
+
+  // Alerta instantánea a Google Sheets (Equipos_Autorizados)
+  urlAlertaWebApp: "https://script.google.com/macros/s/AKfycbxtAuUuCUmdKhvFilWhe2mfHcws9U0bKbrYundE9gBoM_3YeNfRJR95OOoLYBVxboZk/exec",
 
   defaultDataUrl: "https://raw.githubusercontent.com/oficialhonor2021-cell/ges-datos/main/datos.enc.json",
   defaultPin: "2222",
