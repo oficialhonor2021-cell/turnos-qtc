@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Administrador — Turnero Grupo QTC Perú</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <script src="./config.js"></script>
+  <style>
+    :root {
+      --bg: #070b18; --surface: #101830; --surface-2: #172342;
+      --border: rgba(148, 163, 184, 0.25); --text: #f8fafc; --muted: #94a3b8;
+      --purple: #7e22ce; --orange: #ff5e14; --emerald: #10b981; --warning: #f59e0b; --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: "Outfit", system-ui, sans-serif; min-height: 100vh; }
+    .mono { font-family: "JetBrains Mono", monospace; }
+
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      padding: 14px 24px; background: #0c1328; border-bottom: 3px solid var(--orange);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo-pill { background: #fff; padding: 4px 10px; border-radius: 10px; height: 40px; display: flex; align-items: center; }
+    .logo-pill img { height: 30px; }
+
+    .tabs { display: flex; gap: 8px; padding: 14px 24px 0; flex-wrap: wrap; max-width: 1180px; margin: 0 auto; }
+    .tab-btn {
+      background: var(--surface); border: 1.5px solid var(--border); color: var(--muted);
+      padding: 10px 18px; border-radius: 12px; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--purple); border-color: #a855f7; color: #fff; }
+
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 18px 24px 40px; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+    .card { background: var(--surface); border: 1.5px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 18px; }
+    .card h3 { margin: 0 0 12px; font-size: 17px; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .field label { font-size: 13px; font-weight: 700; color: #cbd5e1; }
+    .field input, .field select, .field textarea {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      border-radius: 10px; padding: 10px 12px; font-family: inherit; font-size: 14px;
+    }
+
+    .btn {
+      border: none; border-radius: 10px; padding: 10px 16px; font-family: inherit;
+      font-size: 13.5px; font-weight: 800; cursor: pointer; color: #fff;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-primary { background: var(--purple); }
+    .btn-success { background: #059669; }
+    .btn-warning { background: var(--warning); color: #111827; }
+    .btn-danger  { background: #dc2626; }
+    .btn-ghost   { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; }
+    .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+    .p-ok   { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #10b981; }
+    .p-wait { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #f59e0b; }
+    .p-err  { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid #ef4444; }
+    .p-exp  { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; border: 1px solid #64748b; }
+
+    .overlay {
+      position: fixed; inset: 0; background: rgba(4, 8, 20, 0.94);
+      display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 16px;
+    }
+    .overlay.hide { display: none; }
+    .login-box { background: var(--surface); border: 2px solid var(--border); border-radius: 18px; padding: 24px; width: 100%; max-width: 400px; }
+    .muted { color: var(--muted); font-size: 12.5px; }
+    .aviso-row { display: grid; grid-template-columns: 1fr 125px 125px auto auto; gap: 8px; align-items: center; margin-bottom: 8px; }
+    @media (max-width: 720px) { .aviso-row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN EXCLUSIVO ADMINISTRADOR -->
+<div class="overlay" id="modalLogin">
+  <div class="login-box">
+    <h2 style="margin:0 0 6px;">🛡️ Panel Administrador QTC</h2>
+    <p class="muted" style="margin:0 0 16px;">Acceso privado exclusivo con tu cuenta de Firebase (qtc-turnero).</p>
+    <div class="field"><label>Correo Firebase</label><input type="email" id="loginEmail" placeholder="isachocceon428@gmail.com" /></div>
+    <div class="field"><label>Contraseña</label><input type="password" id="loginPass" placeholder="••••••••" /></div>
+    <div id="loginErr" style="color:#fca5a5; font-size:13px; font-weight:700; margin-bottom:10px; display:none;"></div>
+    <button class="btn btn-primary" id="btnLogin" style="width:100%;">Ingresar al Panel</button>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo-pill"><img src="./logo-qtc.png" alt="QTC" onerror="this.style.display='none';" /></div>
+    <div>
+      <div style="font-size:19px; font-weight:900;">Panel Maestro — Turnero Grupo QTC Perú</div>
+      <div class="muted" id="lblAdminEmail">Sesión administrativa</div>
+    </div>
+  </div>
+  <div style="display:flex; gap:8px; align-items:center;">
+    <a class="btn btn-ghost" href="./kiosco.html" target="_blank" style="text-decoration:none;">🖥️ Kiosco</a>
+    <a class="btn btn-ghost" href="./tv.html" target="_blank" style="text-decoration:none;">📺 TV</a>
+    <button class="btn btn-danger" id="btnLogout">Cerrar sesión</button>
+  </div>
+</header>
+
+<nav class="tabs" id="tabsNav">
+  <button class="tab-btn active" data-tab="tabGrupos">🏢 Tiendas / Grupos</button>
+  <button class="tab-btn" data-tab="tabAvisos">📢 Avisos y Feriados</button>
+  <button class="tab-btn" data-tab="tabEquipos">📺 Equipos (TV / Kiosco)</button>
+  <button class="tab-btn" data-tab="tabReportes">📧 Reportes y Base JSON</button>
+</nav>
+
+<main class="wrap">
+  <!-- TAB 1: TIENDAS / GRUPOS -->
+  <section class="tab-pane active" id="tabGrupos">
+    <div class="grid-2">
+      <div class="card">
+        <h3 id="grpFormTitle">➕ Crear / Editar Tienda (Grupo)</h3>
+        <input type="hidden" id="inpGrpId" />
+        <div class="field">
+          <label>Nombre de la Tienda / Grupo (se verá en TV y Kiosco)</label>
+          <input type="text" id="inpGrpNombre" placeholder="Ej. Tienda Miraflores" />
+        </div>
+        <div class="field">
+          <label>Sucursales Gestioo que atiende esta tienda (separadas por coma)</label>
+          <input type="text" id="inpGrpSucursales" placeholder="Ej. Miraflores, Surco (vacío = todas)" />
+          <span class="muted">Si un cliente consulta una orden de otra sucursal distinta, el Kiosco le mostrará un aviso.</span>
+        </div>
+        <div class="field">
+          <label>Ciudad para el clima en TV y Kiosco</label>
+          <select id="selGrpClima"></select>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-success" id="btnGuardarGrupo">💾 Guardar Tienda</button>
+          <button class="btn btn-ghost" id="btnLimpiarGrupo">Nuevo</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📋 Tiendas configuradas</h3>
+        <div id="listaGrupos"><p class="muted">Cargando tiendas...</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: AVISOS Y FERIADOS -->
+  <section class="tab-pane" id="tabAvisos">
+    <div class="card">
+      <h3>📢 Avisos en Pantalla y Tickets por Tienda</h3>
+      <div class="field" style="max-width:360px;">
+        <label>Selecciona la Tienda / Grupo</label>
+        <select id="selGrupoAviso"></select>
+      </div>
+      <div class="field">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+          <input type="checkbox" id="chkAvisoGen" style="width:17px; height:17px;" /> Mostrar mensaje general fijo
+        </label>
+        <input type="text" id="inpAvisoGenTexto" placeholder="Ej. Horario de atención: Lunes a Sábado de 9:00 AM a 6:00 PM" />
+      </div>
+      <hr style="border-color:var(--border); margin:16px 0;" />
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+        <strong>📅 Avisos programados (feriados / campañas)</strong>
+        <button class="btn btn-ghost" id="btnAddAvisoProg">+ Agregar aviso programado</button>
+      </div>
+      <div id="listaAvisosProg"></div>
+      <div style="margin-top:14px;">
+        <button class="btn btn-success" id="btnGuardarAvisos">💾 Guardar avisos de esta tienda</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: EQUIPOS AUTORIZADOS EN VIVO -->
+  <section class="tab-pane" id="tabEquipos">
+    <div class="card">
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+        <h3 style="margin:0;">📺 Control en Vivo de TVs y Kioscos</h3>
+        <span class="muted">Nota: También puedes aprobar/bloquear desde tu Google Sheets (<b>Equipos_Autorizados</b>).</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr><th>Código</th><th>Tipo</th><th>Nombre</th><th>Tienda asignada</th><th>Estado</th><th>Acciones</th></tr>
+          </thead>
+          <tbody id="tablaEquipos"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: REPORTES 24/7 Y SEGURIDAD datos.enc.json -->
+  <section class="tab-pane" id="tabReportes">
+    <div class="grid-2">
+      <div class="card">
+        <h3>📧 Reportes Automáticos 24/7 (Apps Script)</h3>
+        <div class="field">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+            <input type="checkbox" id="chkRepActivo" style="width:17px; height:17px;" /> Activar respaldo y envío automático
+          </label>
+        </div>
+        <div class="field">
+          <label>Frecuencia</label>
+          <select id="selRepFreq">
+            <option value="DIARIO">Diario (1 vez al día)</option>
+            <option value="HORA">Cada hora (7 AM a 10 PM)</option>
+            <option value="SEMANAL">Semanal</option>
+            <option value="MENSUAL">Mensual</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Hora de envío (0 a 23, hora Lima)</label>
+          <input type="number" id="inpRepHora" min="0" max="23" value="21" />
+        </div>
+        <div class="field">
+          <label>Correos destinatarios (separados por coma)</label>
+          <textarea id="inpRepCorreos" rows="2" placeholder="gerencia@qtc.pe, soporte@qtc.pe"></textarea>
+        </div>
+        <div class="field">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+            <input type="checkbox" id="chkRepLimpiar" style="width:17px; height:17px;" /> Limpiar Firebase automáticamente después de guardar en Sheets
+          </label>
+        </div>
+        <div class="muted" id="lblUltimoEnvio" style="margin-bottom:12px;">Último respaldo: --</div>
+        <button class="btn btn-success" id="btnGuardarReportes">💾 Guardar programación de reportes</button>
+      </div>
+
+      <div class="card">
+        <h3>🔐 Base de Órdenes (datos.enc.json)</h3>
+        <p class="muted" style="margin-top:0;">Esta clave se guarda solo en Firebase (nunca en GitHub) para que tus Kioscos autorizados consulten órdenes por DNI o N.º de Orden.</p>
+        <div class="field">
+          <label>URL de datos.enc.json</label>
+          <input type="text" id="inpSegUrl" />
+        </div>
+        <div class="field">
+          <label>Clave de descifrado de datos.enc.json (si está cifrado)</label>
+          <input type="password" id="inpSegClave" placeholder="Clave secreta del archivo" />
+        </div>
+        <button class="btn btn-primary" id="btnGuardarSeguridad">💾 Guardar configuración de base</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function() {
+  const CFG = window.QTC_TURNERO_CONFIG;
+  const adminApp = firebase.apps.find(a => a.name === "qtc_admin_console") || firebase.initializeApp(CFG.firebase, "qtc_admin_console");
+  const auth = adminApp.auth();
+  const db   = adminApp.database();
+  const $ = id => document.getElementById(id);
+
+  let state = { grupos: {}, equipos: {}, solicitudes: {}, reportes: {}, seguridad: {}, avisosTemp: [] };
+
+  // Poblar provincias
+  $("selGrpClima").innerHTML = (CFG.provinciasPeru || []).map(p => `<option value="${p.id}">${p.nombre}</option>`).join("");
+
+  // Navegación de pestañas
+  $("tabsNav").addEventListener("click", e => {
+    const b = e.target.closest("button[data-tab]"); if (!b) return;
+    document.querySelectorAll(".tab-btn").forEach(x => x.classList.remove("active"));
+    document.querySelectorAll(".tab-pane").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    $(b.dataset.tab).classList.add("active");
+  });
+
+  // LOGIN
+  $("btnLogin").addEventListener("click", async () => {
+    $("loginErr").style.display = "none";
+    try {
+      await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+      await auth.signInWithEmailAndPassword($("loginEmail").value.trim(), $("loginPass").value);
+    } catch (err) {
+      $("loginErr").textContent = "Error: " + err.message;
+      $("loginErr").style.display = "block";
+    }
+  });
+  $("btnLogout").addEventListener("click", () => auth.signOut());
+
+  // ============================================================
+  // 1) TIENDAS / GRUPOS
+  // ============================================================
+  function renderGrupos() {
+    const ids = Object.keys(state.grupos || {});
+    const cont = $("listaGrupos");
+    if (!ids.length) {
+      cont.innerHTML = `<p class="muted">Aún no hay tiendas creadas. Crea tu primera tienda a la izquierda.</p>`;
+    } else {
+      cont.innerHTML = ids.map(id => {
+        const g = state.grupos[id];
+        const sucs = Array.isArray(g.sucursales) && g.sucursales.length ? g.sucursales.join(", ") : "Todas";
+        return `<div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--border);">
+          <div>
+            <div style="font-weight:800; font-size:15px;">${g.nombre || id}</div>
+            <div class="muted mono">${id} · Sucursales: ${sucs}</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-ghost" data-edit-grp="${id}" style="padding:6px 10px;">✏️</button>
+            <button class="btn btn-danger" data-del-grp="${id}" style="padding:6px 10px;">🗑️</button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    const prevAv = $("selGrupoAviso").value;
+    $("selGrupoAviso").innerHTML = ids.map(id => `<option value="${id}">${state.grupos[id].nombre || id}</option>`).join("");
+    if (prevAv && state.grupos[prevAv]) $("selGrupoAviso").value = prevAv;
+    cargarAvisosDeGrupo();
+    renderEquipos();
+  }
+
+  $("listaGrupos").addEventListener("click", async e => {
+    const ed = e.target.closest("button[data-edit-grp]");
+    if (ed) {
+      const id = ed.dataset.editGrp, g = state.grupos[id]; if (!g) return;
+      $("inpGrpId").value = id;
+      $("inpGrpNombre").value = g.nombre || "";
+      $("inpGrpSucursales").value = Array.isArray(g.sucursales) ? g.sucursales.join(", ") : "";
+      $("selGrpClima").value = (g.provinciaClima && g.provinciaClima.id) || "lima";
+      $("grpFormTitle").textContent = "✏️ Editando: " + (g.nombre || id);
+      return;
+    }
+    const dl = e.target.closest("button[data-del-grp]");
+    if (dl) {
+      const id = dl.dataset.delGrp;
+      if (!confirm(`¿Eliminar la tienda "${(state.grupos[id] && state.grupos[id].nombre) || id}"?`)) return;
+      await db.ref(`qtc_turnos/grupos/${id}`).remove();
+    }
+  });
+
+  $("btnLimpiarGrupo").addEventListener("click", () => {
+    $("inpGrpId").value = ""; $("inpGrpNombre").value = ""; $("inpGrpSucursales").value = "";
+    $("grpFormTitle").textContent = "➕ Crear / Editar Tienda (Grupo)";
+  });
+
+  $("btnGuardarGrupo").addEventListener("click", async () => {
+    const nombre = $("inpGrpNombre").value.trim();
+    if (!nombre) { alert("Escribe el nombre de la tienda."); return; }
+    let id = $("inpGrpId").value.trim();
+    if (!id) {
+      const slug = nombre.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 16) || "sede";
+      id = `grp_${slug}_${Math.random().toString(36).slice(2, 6)}`;
+    }
+    const sucs = $("inpGrpSucursales").value.split(",").map(s => s.trim()).filter(Boolean);
+    const prov = (CFG.provinciasPeru || []).find(p => p.id === $("selGrpClima").value) || CFG.provinciasPeru[0];
+    await db.ref(`qtc_turnos/grupos/${id}`).update({ nombre, sucursales: sucs, provinciaClima: prov });
+    $("btnLimpiarGrupo").click();
+    alert("Tienda guardada correctamente.");
+  });
+
+  // ============================================================
+  // 2) AVISOS Y FERIADOS
+  // ============================================================
+  function cargarAvisosDeGrupo() {
+    const id = $("selGrupoAviso").value;
+    const grp = state.grupos[id];
+    const av = (grp && grp.avisos) || {};
+    $("chkAvisoGen").checked = Boolean(av.mensajeGeneral && av.mensajeGeneral.activo);
+    $("inpAvisoGenTexto").value = (av.mensajeGeneral && av.mensajeGeneral.texto) || "";
+    const progs = Array.isArray(av.programados) ? av.programados : Object.values(av.programados || {});
+    state.avisosTemp = progs.map(p => ({ activo: p.activo !== false, texto: p.texto || "", inicio: p.inicio || "", fin: p.fin || "" }));
+    renderAvisosProg();
+  }
+
+  function renderAvisosProg() {
+    const box = $("listaAvisosProg");
+    if (!state.avisosTemp.length) {
+      box.innerHTML = `<p class="muted">Sin avisos programados para esta tienda.</p>`;
+      return;
+    }
+    box.innerHTML = state.avisosTemp.map((p, idx) => `
+      <div class="aviso-row" data-idx="${idx}">
+        <input type="text" class="av-txt" value="${(p.texto || "").replace(/"/g, "&quot;")}" placeholder="Texto del aviso o feriado" />
+        <input type="date" class="av-ini" value="${p.inicio || ""}" title="Desde" />
+        <input type="date" class="av-fin" value="${p.fin || ""}" title="Hasta" />
+        <label style="font-size:12px; display:flex; align-items:center; gap:4px;"><input type="checkbox" class="av-act" ${p.activo ? "checked" : ""} /> Activo</label>
+        <button class="btn btn-danger av-del" style="padding:6px 10px;">✕</button>
+      </div>`).join("");
+  }
+
+  $("selGrupoAviso").addEventListener("change", cargarAvisosDeGrupo);
+  $("btnAddAvisoProg").addEventListener("click", () => {
+    leerAvisosDesdeDom();
+    state.avisosTemp.push({ activo: true, texto: "", inicio: "", fin: "" });
+    renderAvisosProg();
+  });
+  $("listaAvisosProg").addEventListener("click", e => {
+    const del = e.target.closest(".av-del"); if (!del) return;
+    leerAvisosDesdeDom();
+    state.avisosTemp.splice(Number(del.closest(".aviso-row").dataset.idx), 1);
+    renderAvisosProg();
+  });
+
+  function leerAvisosDesdeDom() {
+    const rows = document.querySelectorAll("#listaAvisosProg .aviso-row");
+    state.avisosTemp = Array.from(rows).map(r => ({
+      texto: r.querySelector(".av-txt").value.trim(),
+      inicio: r.querySelector(".av-ini").value,
+      fin: r.querySelector(".av-fin").value,
+      activo: r.querySelector(".av-act").checked
+    }));
+  }
+
+  $("btnGuardarAvisos").addEventListener("click", async () => {
+    const id = $("selGrupoAviso").value;
+    if (!id) { alert("Crea primero una tienda."); return; }
+    leerAvisosDesdeDom();
+    await db.ref(`qtc_turnos/grupos/${id}/avisos`).set({
+      mensajeGeneral: { activo: $("chkAvisoGen").checked, texto: $("inpAvisoGenTexto").value.trim() },
+      programados: state.avisosTemp.filter(x => x.texto)
+    });
+    alert("Avisos guardados en vivo.");
+  });
+
+  // ============================================================
+  // 3) EQUIPOS EN VIVO (ESPEJO DE Equipos_Autorizados)
+  // ============================================================
+  function renderEquipos() {
+    const tbody = $("tablaEquipos");
+    const uids = new Set([...Object.keys(state.equipos || {}), ...Object.keys(state.solicitudes || {})]);
+    const grpIds = Object.keys(state.grupos || {});
+    if (!uids.size) {
+      tbody.innerHTML = `<tr><td colspan="6" class="muted">Ninguna TV ni Kiosco ha solicitado acceso todavía.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = Array.from(uids).map(uid => {
+      const eq = state.equipos[uid] || {};
+      const sol = state.solicitudes[uid] || {};
+      const est = String(eq.estado || (sol.expiraTs ? "PENDIENTE" : "EXPIRADO")).toUpperCase();
+      const cls = est === "OK" ? "p-ok" : (est === "PENDIENTE" ? "p-wait" : (est === "BLOQUEADO" ? "p-err" : "p-exp"));
+      const selOpts = `<option value="">-- Elegir Tienda --</option>` + grpIds.map(gid =>
+        `<option value="${gid}" ${eq.grupoId === gid ? "selected" : ""}>${state.grupos[gid].nombre || gid}</option>`
+      ).join("");
+
+      return `<tr data-uid="${uid}">
+        <td class="mono" style="font-weight:800;">${eq.codigoCorto || sol.codigoCorto || uid.slice(0, 6).toUpperCase()}</td>
+        <td>${eq.tipo || sol.tipo || "TV"}</td>
+        <td>${eq.nombre || sol.nombre || "Sin nombre"}</td>
+        <td><select class="eq-grp-sel" style="background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px;">${selOpts}</select></td>
+        <td><span class="pill ${cls}">${est}</span></td>
+        <td style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-success eq-ok" style="padding:6px 10px;">OK</button>
+          <button class="btn btn-danger eq-blk" style="padding:6px 10px;">Bloquear</button>
+        </td>
+      </tr>`;
+    }).join("");
+  }
+
+  $("tablaEquipos").addEventListener("click", async e => {
+    const tr = e.target.closest("tr[data-uid]"); if (!tr) return;
+    const uid = tr.dataset.uid;
+    const eq = state.equipos[uid] || {}, sol = state.solicitudes[uid] || {};
+    const grupoId = tr.querySelector(".eq-grp-sel").value;
+    const grupoNombre = (state.grupos[grupoId] && state.grupos[grupoId].nombre) || "";
+    const ahora = Date.now();
+
+    if (e.target.closest(".eq-ok")) {
+      if (!grupoId) { alert("Elige primero la Tienda en el desplegable antes de pulsar OK."); return; }
+      await db.ref(`qtc_turnos/equipos/${uid}`).set({
+        uid, codigoCorto: eq.codigoCorto || sol.codigoCorto || uid.slice(0, 6).toUpperCase(),
+        tipo: eq.tipo || sol.tipo || "TV", nombre: eq.nombre || sol.nombre || "Equipo",
+        grupoId, grupoNombre, estado: "OK", aprobadoTs: ahora, actualizadoTs: ahora
+      });
+      await db.ref(`qtc_turnos/solicitudes/${uid}`).remove();
+    } else if (e.target.closest(".eq-blk")) {
+      await db.ref(`qtc_turnos/equipos/${uid}`).set({
+        uid, codigoCorto: eq.codigoCorto || sol.codigoCorto || uid.slice(0, 6).toUpperCase(),
+        tipo: eq.tipo || sol.tipo || "TV", nombre: eq.nombre || sol.nombre || "Equipo",
+        grupoId: grupoId || "", grupoNombre, estado: "BLOQUEADO", actualizadoTs: ahora
+      });
+      await db.ref(`qtc_turnos/solicitudes/${uid}`).remove();
+    }
+  });
+
+  // ============================================================
+  // 4) REPORTES Y SEGURIDAD datos.enc.json
+  // ============================================================
+  function renderReportesYSeguridad() {
+    const r = state.reportes || {};
+    $("chkRepActivo").checked = Boolean(r.activo);
+    $("selRepFreq").value = r.frecuencia || "DIARIO";
+    $("inpRepHora").value = r.hora !== undefined ? r.hora : 21;
+    $("inpRepCorreos").value = r.correos || "";
+    $("chkRepLimpiar").checked = r.limpiarFirebase !== false;
+    $("lblUltimoEnvio").textContent = "Último respaldo: " + (r.ultimoEnvio || "Aún sin envíos");
+
+    const s = state.seguridad || {};
+    $("inpSegUrl").value = s.dataUrl || CFG.defaultDataUrl || "";
+    $("inpSegClave").value = s.claveDatos || s.claveDatosEnc || s.clave || "";
+  }
+
+  $("btnGuardarReportes").addEventListener("click", async () => {
+    await db.ref("qtc_turnos/reportesConfig").update({
+      activo: $("chkRepActivo").checked,
+      frecuencia: $("selRepFreq").value,
+      hora: Math.max(0, Math.min(23, Number($("inpRepHora").value) || 21)),
+      correos: $("inpRepCorreos").value.trim(),
+      limpiarFirebase: $("chkRepLimpiar").checked
+    });
+    alert("Programación de reportes 24/7 guardada.");
+  });
+
+  $("btnGuardarSeguridad").addEventListener("click", async () => {
+    await db.ref("qtc_turnos/seguridad").update({
+      dataUrl: $("inpSegUrl").value.trim(),
+      claveDatos: $("inpSegClave").value.trim()
+    });
+    alert("Configuración de datos.enc.json guardada de forma segura en Firebase.");
+  });
+
+  // ============================================================
+  // LISTENERS ADMIN
+  // ============================================================
+  let initDone = false;
+  function iniciarAdmin() {
+    if (initDone) return;
+    initDone = true;
+    db.ref("qtc_turnos/grupos").on("value", s => { state.grupos = s.val() || {}; renderGrupos(); });
+    db.ref("qtc_turnos/equipos").on("value", s => { state.equipos = s.val() || {}; renderEquipos(); });
+    db.ref("qtc_turnos/solicitudes").on("value", s => { state.solicitudes = s.val() || {}; renderEquipos(); });
+    db.ref("qtc_turnos/reportesConfig").on("value", s => { state.reportes = s.val() || {}; renderReportesYSeguridad(); });
+    db.ref("qtc_turnos/seguridad").on("value", s => { state.seguridad = s.val() || {}; renderReportesYSeguridad(); });
+  }
+
+  auth.onAuthStateChanged(user => {
+    if (user && !user.isAnonymous) {
+      $("modalLogin").classList.add("hide");
+      $("lblAdminEmail").textContent = "Administrador: " + (user.email || "");
+      iniciarAdmin();
+    } else {
+      $("modalLogin").classList.remove("hide");
+    }
+  });
+})();
+</script>
+</body>
+</html>
