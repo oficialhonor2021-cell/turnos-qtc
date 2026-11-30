@@ -168,18 +168,9 @@
       display: flex; flex-direction: column; align-items: center; justify-content: space-between;
       padding: 26px 28px; text-align: center;
     }
-    .hero-panel.calling-flash {
-      background: var(--hero-flash-bg);
-      border-color: var(--qtc-emerald);
-    }
-    .hero-panel.calling-flash-alt {
-      background: #422b09;
-      border-color: var(--qtc-gold);
-    }
-    body.theme-day .hero-panel.calling-flash-alt {
-      background: #fef3c7;
-      border-color: var(--qtc-orange);
-    }
+    .hero-panel.calling-flash { background: var(--hero-flash-bg); border-color: var(--qtc-emerald); }
+    .hero-panel.calling-flash-alt { background: #422b09; border-color: var(--qtc-gold); }
+    body.theme-day .hero-panel.calling-flash-alt { background: #fef3c7; border-color: var(--qtc-orange); }
 
     .hero-top-label {
       display: inline-flex; align-items: center; gap: 10px;
@@ -238,7 +229,7 @@
     .cc-puesto-val { font-size: 26px; font-weight: 900; color: var(--text); line-height: 1.1; }
     .cards-grid.slots-6 .cc-puesto-val { font-size: 20px; }
 
-    /* FRANJA AUSENTES (VISIBLE HASTA 1 HORA) */
+    /* FRANJA AUSENTES */
     .absent-strip {
       flex-shrink: 0; background: var(--absent-bg);
       border-top: 2px solid var(--warning);
@@ -274,7 +265,7 @@
     .wait-pill.is-paused { opacity: 0.55; border-style: dashed; }
     .wait-empty { color: var(--muted); font-weight: 600; font-size: 16px; }
 
-    /* AJUSTE SI EL ANCHO ACTIVO ES PEQUEÑO (SIN ESCALAR EN TV 853x480 O VERTICAL) */
+    /* AJUSTE SI EL ANCHO ACTIVO ES PEQUEÑO (TV 853x480 SIN ESCALAR) */
     body.compact-stage .topbar { padding: 8px 12px; }
     body.compact-stage .brand-title { font-size: 16px; }
     body.compact-stage .brand-sub, body.compact-stage .absent-hint { display: none; }
@@ -298,9 +289,9 @@
     body.is-vertical .cards-grid { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); }
     body.is-vertical .cards-grid.slots-6 { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 1fr); }
 
-    /* OVERLAYS PLANOS SIN BLUR (FUERA DE #tvStage PARA VERSE SIEMPRE NÍTIDOS EN 853x480) */
+    /* OVERLAYS PLANOS SIN BLUR (FUERA DE #tvStage) */
     .overlay {
-      position: fixed; inset: 0; background: rgba(4, 8, 20, 0.84);
+      position: fixed; inset: 0; background: rgba(4, 8, 20, 0.92);
       display: none; align-items: center; justify-content: center;
       z-index: 2000; padding: 12px;
     }
@@ -311,7 +302,7 @@
       border-radius: 18px; width: 100%; max-width: 740px; max-height: 94%;
       display: flex; flex-direction: column; overflow: hidden;
     }
-    .modal-sm { max-width: 400px; }
+    .modal-sm { max-width: 440px; }
     .modal-head {
       padding: 11px 16px; border-bottom: 1px solid var(--border);
       display: flex; align-items: center; justify-content: space-between;
@@ -319,6 +310,26 @@
     }
     .modal-head h2 { margin: 0; font-size: 17px; }
     .modal-body { padding: 14px 16px; overflow-y: auto; flex: 1; }
+
+    /* PANTALLA DE AUTORIZACIÓN SIN CONTRASEÑA (RELOJ 30 MIN) */
+    .auth-code-pill {
+      display: inline-block; background: var(--surface-2); border: 2px solid var(--qtc-gold);
+      color: var(--qtc-gold); font-family: "JetBrains Mono", monospace;
+      font-size: 26px; font-weight: 800; letter-spacing: 3px;
+      padding: 8px 18px; border-radius: 12px; margin: 6px 0 10px;
+    }
+    .auth-timer {
+      font-family: "JetBrains Mono", monospace; font-size: 38px; font-weight: 800;
+      color: #fbbf24; margin: 6px 0;
+    }
+    .auth-badge {
+      display: inline-block; padding: 5px 12px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+    .badge-wait { background: rgba(245, 158, 11, 0.22); color: #fbbf24; border: 1px solid #f59e0b; }
+    .badge-err  { background: rgba(239, 68, 68, 0.22); color: #fca5a5; border: 1px solid #ef4444; }
+    .badge-info { background: rgba(139, 47, 201, 0.25); color: #d8b4fe; border: 1px solid #a855f7; }
 
     /* MODAL COMPACTO DE PÍXELES PARA CONTROL REMOTO (3x2, <=255px SIN SCROLL) */
     .px-modal {
@@ -363,6 +374,11 @@
     .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
     .field label { font-size: 12.5px; font-weight: 700; color: var(--text-soft); }
     .field input, .field select { background: var(--input-bg); border: 1px solid var(--border); color: var(--text); border-radius: 9px; padding: 8px 10px; font-size: 13.5px; font-family: inherit; }
+    .readonly-box {
+      background: var(--input-bg); border: 1px solid var(--qtc-emerald); color: #34d399;
+      border-radius: 9px; padding: 8px 10px; font-size: 13.5px; font-weight: 800;
+    }
+    body.theme-day .readonly-box { color: #047857; background: #ecfdf5; }
 
     .btn { border: none; border-radius: 11px; padding: 10px 14px; font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; color: #fff; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
     .btn-primary { background: #6d28d9; }
@@ -418,7 +434,7 @@
           <span id="weatherIcon">⛅</span><span id="weatherTemp" class="mono">--°C</span><span id="weatherCity" style="color:var(--muted); font-weight:600;">Lima</span>
         </div>
         <div class="info-pill"><span>🕒</span><span id="clockLima" class="mono">--:--</span></div>
-        <button class="lock-btn" id="lockBtn" title="Acceso administrativo"><span id="lockIcon">🔒</span></button>
+        <button class="lock-btn" id="lockBtn" title="Ajustes locales de esta TV"><span id="lockIcon">🔒</span></button>
       </div>
     </header>
 
@@ -445,7 +461,7 @@
       </section>
     </main>
 
-    <!-- FRANJA DE AUSENTES (CON LÍMITE DE 1 HORA) -->
+    <!-- FRANJA DE AUSENTES -->
     <div class="absent-strip" id="absentStrip">
       <div class="absent-label">⚠️ AUSENTES <span class="absent-hint">(Si tu turno pasó, acércate a recepción):</span></div>
       <div class="wait-pills" id="absentPills"></div>
@@ -456,6 +472,38 @@
       <div class="wait-label"><span>⏳ EN ESPERA</span><span class="wait-count mono" id="waitCount">0</span></div>
       <div class="wait-pills" id="waitPills"><span class="wait-empty">No hay clientes en espera en este momento.</span></div>
     </footer>
+  </div>
+</div>
+
+<!-- PANTALLA DE AUTORIZACIÓN SIN CONTRASEÑA (CONTROL 30 MIN EN GOOGLE SHEETS) -->
+<div class="overlay show" id="modalAcceso">
+  <div class="modal modal-sm">
+    <div class="modal-head">
+      <h2>📺 Activación de Pantalla TV</h2>
+      <span class="muted mono" id="accHdrCode">---</span>
+    </div>
+    <div class="modal-body" style="text-align:center;">
+      <div id="accBadge" class="auth-badge badge-info">Conectando...</div>
+      <div id="accTitle" style="font-size:18px; font-weight:900; margin-bottom:4px;">Verificando autorización</div>
+      <div id="accCodePill" class="auth-code-pill" style="display:none;">------</div>
+      <div id="accTimer" class="auth-timer" style="display:none;">30:00</div>
+      <p id="accDesc" class="muted" style="margin:6px 0 12px; line-height:1.45;">
+        Espera un momento mientras conectamos con el servidor de Grupo QTC Perú.
+      </p>
+
+      <div id="accForm" style="display:none; text-align:left;">
+        <div class="field">
+          <label>Nombre de esta TV / Sede (ej. TV Tienda Miraflores)</label>
+          <input type="text" id="inpEquipoNombre" maxlength="40" placeholder="Ej. TV Tienda Miraflores" />
+        </div>
+        <div class="alert-box alert-err" id="accErr"></div>
+        <button class="btn btn-primary btn-block" id="btnPedirAcceso">📨 Solicitar autorización (30 min)</button>
+      </div>
+
+      <div id="accPendingActions" style="display:none; margin-top:10px;">
+        <button class="btn btn-ghost btn-block" id="btnReenviarAlerta">🔔 Reenviar alerta al administrador</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -496,24 +544,10 @@
   <button class="btn btn-primary" id="btnReFullscreen" style="margin-top:10px; padding:14px 22px; font-size:16px;">⛶ Volver a Pantalla Completa</button>
 </div>
 
-<!-- LOGIN -->
-<div class="overlay" id="modalLogin">
-  <div class="modal modal-sm">
-    <div class="modal-head"><h2>🔐 Conectar Pantalla TV</h2></div>
-    <div class="modal-body">
-      <p class="muted" style="margin-top:0;">Inicia sesión una sola vez con tu usuario técnico de Firebase.</p>
-      <div class="field"><label>Correo técnico Firebase</label><input type="email" id="loginEmail" placeholder="turnero@qtc.pe" /></div>
-      <div class="field"><label>Contraseña</label><input type="password" id="loginPass" placeholder="••••••••" /></div>
-      <div class="alert-box alert-err" id="loginErr"></div>
-      <button class="btn btn-primary btn-block" id="btnDoLogin">Conectar y guardar sesión</button>
-    </div>
-  </div>
-</div>
-
 <!-- PIN -->
 <div class="overlay" id="modalPin">
   <div class="modal modal-sm">
-    <div class="modal-head"><h2>🔒 Ingresar PIN</h2><button class="btn btn-ghost" id="btnClosePin" style="padding:5px 10px;">✕</button></div>
+    <div class="modal-head"><h2>🔒 Ingresar PIN Local</h2><button class="btn btn-ghost" id="btnClosePin" style="padding:5px 10px;">✕</button></div>
     <div class="modal-body">
       <div class="input-display" id="pinDisplay" style="margin-bottom:10px;">Ingresa PIN</div>
       <div class="alert-box alert-err" id="pinErr"></div>
@@ -539,15 +573,19 @@
   </div>
 </div>
 
-<!-- CONFIGURACIÓN TV -->
+<!-- AJUSTES LOCALES TV (GRUPO BLOQUEADO DESDE GOOGLE SHEETS) -->
 <div class="overlay" id="modalAdmin">
   <div class="modal">
-    <div class="modal-head"><h2>⚙️ Configuración de Pantalla TV</h2><button class="btn btn-ghost" id="btnCloseAdmin" style="padding:6px 12px;">✕ Cerrar</button></div>
+    <div class="modal-head"><h2>⚙️ Ajustes Locales de esta TV</h2><button class="btn btn-ghost" id="btnCloseAdmin" style="padding:6px 12px;">✕ Cerrar</button></div>
     <div class="modal-body">
       <div class="form-grid">
         <div class="card-box">
-          <h3 style="margin:0 0 10px; font-size:15px;">🏢 Grupo, Pantalla y Ausentes</h3>
-          <div class="field"><label>Grupo / Local que muestra esta TV</label><select id="selGrupoLocal"></select></div>
+          <h3 style="margin:0 0 10px; font-size:15px;">🏢 Sede Asignada y Pantalla</h3>
+          <div class="field">
+            <label>Tienda / Grupo (controlado por Administración)</label>
+            <div class="readonly-box" id="lblGrupoFijo">Sin asignar</div>
+            <span class="muted">Código de esta TV: <strong class="mono" id="lblCodigoTvAdmin">---</strong></span>
+          </div>
           <div class="field"><label>Espacios laterales de atención</label><select id="selSlots"><option value="4">4 tarjetas (1 columna grande)</option><option value="6">6 tarjetas (2 columnas)</option></select></div>
           <div class="field"><label>Tiempo visible de Ausentes (minutos)</label><input type="number" id="inpAusenteMin" min="5" max="240" value="60" /></div>
           <div class="field"><label>Tema visual (Día / Noche)</label><select id="selTema"><option value="night">🌙 Modo Noche</option><option value="day">☀️ Modo Día</option></select></div>
@@ -560,18 +598,15 @@
         </div>
 
         <div class="card-box">
-          <h3 style="margin:0 0 10px; font-size:15px;">🔊 Timbre, Voz y PIN</h3>
+          <h3 style="margin:0 0 10px; font-size:15px;">🔊 Timbre, Voz y PIN Local</h3>
           <div class="field"><label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" id="chkTimbre" style="width:17px; height:17px;" /> Activar timbre electrónico (ding-dong)</label></div>
           <div class="field"><label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" id="chkVoz" style="width:17px; height:17px;" /> Activar anuncio por voz en español</label></div>
           <div class="field"><label>Volumen (<span id="lblVol">90%</span>)</label><input type="range" id="rngVol" min="0.1" max="1" step="0.1" value="0.9" /></div>
           <div class="field"><label>Voz del sistema (opcional)</label><select id="selVoz"><option value="">Automática (mejor español)</option></select></div>
           <div style="margin-bottom:10px;"><button class="btn btn-success" id="btnTestCall">🔔 Simular llamado en pantalla</button></div>
           <hr style="border-color:var(--border); margin:10px 0;" />
-          <div class="field"><label>Cambiar PIN de esta TV (solo números)</label><input type="password" inputmode="numeric" id="inpNewPin" placeholder="Ej. 2222" /></div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-primary" id="btnSavePin">💾 Guardar PIN</button>
-            <button class="btn btn-danger" id="btnLogout">Cerrar sesión</button>
-          </div>
+          <div class="field"><label>Cambiar PIN local de esta TV (solo números)</label><input type="password" inputmode="numeric" id="inpNewPin" placeholder="Ej. 2222" /></div>
+          <button class="btn btn-primary btn-block" id="btnSavePin">💾 Guardar PIN local</button>
         </div>
       </div>
     </div>
@@ -581,20 +616,26 @@
 <script>
 (function() {
   const CFG = window.QTC_TURNERO_CONFIG;
+  const MINUTOS_PLAZO = 30;
   const LS = {
-    PIN: "qtc_tv_pin", LOCKED: "qtc_tv_locked", GRUPO: "qtc_tv_grupo_id",
+    PIN: "qtc_tv_pin", LOCKED: "qtc_tv_locked", NOMBRE: "qtc_tv_nombre",
     THEME: "qtc_tv_theme", ORIENT: "qtc_tv_orient", SLOTS: "qtc_tv_slots",
     AUSENTE_MIN: "qtc_tv_ausente_min", TIMBRE: "qtc_tv_timbre",
     VOZ: "qtc_tv_voz", VOZ_NAME: "qtc_tv_voz_name", VOL: "qtc_tv_vol",
     PX_WIDTH: "qtc_tv_px_width", OVERSCAN: "qtc_tv_overscan"
   };
 
-  if (!firebase.apps.length) firebase.initializeApp(CFG.firebase);
-  const auth = firebase.auth(), db = firebase.database();
+  // Instancia nombrada para no interferir con Admin ni Kiosco si corren en el mismo navegador
+  const tvApp = firebase.apps.find(a => a.name === "qtc_tv_device") || firebase.initializeApp(CFG.firebase, "qtc_tv_device");
+  const auth = tvApp.auth();
+  const db   = tvApp.database();
 
   let state = {
-    grupos: {}, grupoActivoId: localStorage.getItem(LS.GRUPO) || "",
-    ticketsMap: {}, pubTicketsMap: {}, fechaEscuchada: "", ticketsRef: null, pubRef: null,
+    uid: "", codigoCorto: "",
+    equipoData: null, solicitudData: null,
+    autorizado: false, grupoActivoId: "", grupoData: null,
+    ticketsMap: {}, pubTicketsMap: {}, fechaEscuchada: "",
+    grupoRef: null, ticketsRef: null, pubRef: null,
     lastEventKey: "", lastDomSig: "", primeraCargaCola: true,
     locked: localStorage.getItem(LS.LOCKED) !== "false",
     theme: localStorage.getItem(LS.THEME) || "night",
@@ -608,7 +649,7 @@
     vozName: localStorage.getItem(LS.VOZ_NAME) || "",
     volumen: parseFloat(localStorage.getItem(LS.VOL) || "0.9"),
     pinBuffer: "", audioCtx: null, audioReady: false, demoTicket: null,
-    flashTimer: null
+    flashTimer: null, countdownTimer: null
   };
 
   const $ = id => document.getElementById(id);
@@ -617,27 +658,21 @@
   // 1) ANTI-APAGADO LIVIANO: SCREEN WAKE LOCK API (0% CPU)
   // ============================================================
   let wakeLockObj = null;
-
   function actualizarBotonWake() {
     const b = $("btnWakeLock");
     if (!b) return;
     b.textContent = wakeLockObj ? "☀️ ON" : "💤 ON";
     b.classList.toggle("wake-on", Boolean(wakeLockObj));
   }
-
   async function activarWakeLock() {
     try {
       if ("wakeLock" in navigator && !wakeLockObj) {
         wakeLockObj = await navigator.wakeLock.request("screen");
-        wakeLockObj.addEventListener("release", () => {
-          wakeLockObj = null;
-          actualizarBotonWake();
-        });
+        wakeLockObj.addEventListener("release", () => { wakeLockObj = null; actualizarBotonWake(); });
       }
     } catch (_) {}
     actualizarBotonWake();
   }
-
   $("btnWakeLock").addEventListener("click", () => activarWakeLock());
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") activarWakeLock();
@@ -659,16 +694,12 @@
 
     if (state.orient === "rot90" || state.orient === "rot270") {
       document.body.classList.add(state.orient === "rot90" ? "rot-90" : "rot-270", "is-vertical");
-      stage.style.width = "";
-      stage.style.height = "";
-      stage.style.transform = "";
+      stage.style.width = ""; stage.style.height = ""; stage.style.transform = "";
     } else {
       if (state.orient === "vertical" || (state.orient === "auto" && window.innerHeight > window.innerWidth)) {
         document.body.classList.add("is-vertical");
       }
-
       if (state.pxWidth > 0) {
-        // Fórmula matemática exacta: escala el ancho y compensa el alto real sin franja negra
         const escala = realW / state.pxWidth;
         const altoCompensado = Math.ceil(realH / escala);
         stage.style.width = state.pxWidth + "px";
@@ -676,7 +707,6 @@
         stage.style.transform = `translate(${pad}px, ${pad}px) scale(${escala})`;
         if (state.pxWidth < 1100) document.body.classList.add("compact-stage");
       } else {
-        // Modo Automático (1:1 con margen overscan si existe)
         stage.style.width = realW + "px";
         stage.style.height = realH + "px";
         stage.style.transform = pad > 0 ? `translate(${pad}px, ${pad}px)` : "none";
@@ -686,8 +716,6 @@
 
     $("cardsGrid").classList.toggle("slots-6", state.slots === 6);
     $("sideCountLabel").textContent = `${state.slots} espacios`;
-
-    // Refrescar etiquetas del modal de píxeles
     $("lblOverscan").textContent = `${state.overscan} px`;
     $("pxCurrentInfo").textContent = state.pxWidth > 0
       ? `${state.pxWidth}px · pantalla ${window.innerWidth}×${window.innerHeight}`
@@ -712,51 +740,209 @@
   }
   window.addEventListener("resize", recalcularEscalaConPausas);
 
-  // Selector de píxeles 1 clic (control remoto)
-  $("btnPixels").addEventListener("click", () => {
-    activarWakeLock();
-    aplicarEscalaTV();
-    $("modalPixels").classList.add("show");
-  });
-  $("btnAbrirPxDesdeAdmin").addEventListener("click", () => {
-    $("modalAdmin").classList.remove("show");
-    aplicarEscalaTV();
-    $("modalPixels").classList.add("show");
-  });
+  $("btnPixels").addEventListener("click", () => { activarWakeLock(); aplicarEscalaTV(); $("modalPixels").classList.add("show"); });
+  $("btnAbrirPxDesdeAdmin").addEventListener("click", () => { $("modalAdmin").classList.remove("show"); aplicarEscalaTV(); $("modalPixels").classList.add("show"); });
   $("btnClosePixels").addEventListener("click", () => $("modalPixels").classList.remove("show"));
-
   $("pxGrid").addEventListener("click", e => {
-    const b = e.target.closest("button[data-w]");
-    if (!b) return;
+    const b = e.target.closest("button[data-w]"); if (!b) return;
     state.pxWidth = Number(b.dataset.w) || 0;
     localStorage.setItem(LS.PX_WIDTH, String(state.pxWidth));
     recalcularEscalaConPausas();
     $("modalPixels").classList.remove("show");
   });
-
-  $("btnOsMinus").addEventListener("click", () => {
-    state.overscan = Math.max(0, state.overscan - 4);
-    localStorage.setItem(LS.OVERSCAN, String(state.overscan));
-    aplicarEscalaTV();
-  });
-  $("btnOsPlus").addEventListener("click", () => {
-    state.overscan = Math.min(80, state.overscan + 4);
-    localStorage.setItem(LS.OVERSCAN, String(state.overscan));
-    aplicarEscalaTV();
-  });
+  $("btnOsMinus").addEventListener("click", () => { state.overscan = Math.max(0, state.overscan - 4); localStorage.setItem(LS.OVERSCAN, String(state.overscan)); aplicarEscalaTV(); });
+  $("btnOsPlus").addEventListener("click", () => { state.overscan = Math.min(80, state.overscan + 4); localStorage.setItem(LS.OVERSCAN, String(state.overscan)); aplicarEscalaTV(); });
   $("btnPxManual").addEventListener("click", () => {
-    const val = prompt("Escribe el ancho virtual en píxeles (ej. 1920, 1500, 1280 o 0 para Automático):", String(state.pxWidth || 1600));
+    const val = prompt("Ancho virtual en píxeles (ej. 1920, 1500, 1280 o 0 para Automático):", String(state.pxWidth || 1600));
     if (val === null) return;
     const n = parseInt(val, 10);
     if (isNaN(n) || (n !== 0 && (n < 640 || n > 3840))) { alert("Ingresa 0 o un ancho entre 640 y 3840."); return; }
-    state.pxWidth = n;
-    localStorage.setItem(LS.PX_WIDTH, String(state.pxWidth));
-    recalcularEscalaConPausas();
-    $("modalPixels").classList.remove("show");
+    state.pxWidth = n; localStorage.setItem(LS.PX_WIDTH, String(state.pxWidth));
+    recalcularEscalaConPausas(); $("modalPixels").classList.remove("show");
   });
 
   // ============================================================
-  // 3) FECHA/HORA LIMA (CADA 15s) Y CLIMA
+  // 3) AUTORIZACIÓN SIN CONTRASEÑA + RELOJ 30 MIN + BLOQUEO VIVO
+  // ============================================================
+  function detenerContadorAcceso() {
+    if (state.countdownTimer) { clearInterval(state.countdownTimer); state.countdownTimer = null; }
+  }
+
+  function notificarWebApp(payload) {
+    const url = String(CFG.urlAlertaWebApp || "").trim();
+    if (!/^https?:\/\//i.test(url)) return;
+    fetch(url, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify(payload || { uid: state.uid, tipo: "TV" })
+    }).catch(() => {});
+  }
+
+  function desconectarDatosTienda() {
+    if (state.grupoRef) { state.grupoRef.off(); state.grupoRef = null; }
+    if (state.ticketsRef) { state.ticketsRef.off(); state.ticketsRef = null; }
+    if (state.pubRef) { state.pubRef.off(); state.pubRef = null; }
+    state.autorizado = false;
+    state.grupoActivoId = "";
+    state.grupoData = null;
+    state.ticketsMap = {};
+    state.pubTicketsMap = {};
+    state.lastDomSig = "";
+    renderPantallaTV(true);
+  }
+
+  function conectarDatosTienda(grupoId) {
+    if (state.autorizado && state.grupoActivoId === grupoId && state.grupoRef) return;
+    desconectarDatosTienda();
+    state.autorizado = true;
+    state.grupoActivoId = grupoId;
+    state.primeraCargaCola = true;
+
+    state.grupoRef = db.ref(`qtc_turnos/grupos/${grupoId}`);
+    state.grupoRef.on("value", snap => {
+      state.grupoData = snap.val() || { nombre: (state.equipoData && state.equipoData.grupoNombre) || grupoId };
+      actualizarCabecera();
+    });
+
+    conectarColaDelDia();
+  }
+
+  function evaluarAccesoEquipo() {
+    const eq  = state.equipoData;
+    const sol = state.solicitudData;
+    const now = Date.now();
+    const estEq = eq ? String(eq.estado || "").toUpperCase() : "";
+
+    $("accHdrCode").textContent = state.codigoCorto || "---";
+    $("lblCodigoTvAdmin").textContent = state.codigoCorto || "---";
+
+    // CASO 1: APROBADO CON TIENDA ASIGNADA
+    if (estEq === "OK" && eq.grupoId) {
+      detenerContadorAcceso();
+      $("modalAcceso").classList.remove("show");
+      $("lblGrupoFijo").textContent = eq.grupoNombre || eq.grupoId;
+      conectarDatosTienda(eq.grupoId);
+      return;
+    }
+
+    // Si dejó de estar en OK (ej. bloqueado en vivo desde Google Sheets) -> cortar pantalla
+    desconectarDatosTienda();
+    $("modalAcceso").classList.add("show");
+    $("accCodePill").style.display = "inline-block";
+    $("accCodePill").textContent = state.codigoCorto;
+    $("accErr").classList.remove("show");
+
+    // CASO 2: BLOQUEADO DEFINITIVAMENTE POR ADMIN
+    if (estEq === "BLOQUEADO") {
+      detenerContadorAcceso();
+      $("accBadge").className = "auth-badge badge-err";
+      $("accBadge").textContent = "🚫 ACCESO BLOQUEADO";
+      $("accTitle").textContent = "Esta pantalla fue desactivada";
+      $("accTimer").style.display = "none";
+      $("accDesc").textContent = "La administración bloqueó este equipo desde Google Sheets. Comunícate con soporte si necesitas reactivarlo.";
+      $("accForm").style.display = "none";
+      $("accPendingActions").style.display = "none";
+      return;
+    }
+
+    // Determinar si hay una solicitud activa vigente dentro de los 30 minutos
+    const expTs = Math.max(Number(sol && sol.expiraTs) || 0, (estEq === "PENDIENTE" ? (Number(eq && eq.expiraTs) || 0) : 0));
+    const tienePendiente = Boolean((sol && sol.expiraTs) || estEq === "PENDIENTE");
+
+    // CASO 3: PENDIENTE Y DENTRO DE LOS 30 MINUTOS
+    if (tienePendiente && expTs > now) {
+      const nomMostrar = (sol && sol.nombre) || (eq && eq.nombre) || localStorage.getItem(LS.NOMBRE) || "Pantalla TV";
+      $("accBadge").className = "auth-badge badge-wait";
+      $("accBadge").textContent = "⏳ ESPERANDO APROBACIÓN";
+      $("accTitle").textContent = nomMostrar;
+      $("accTimer").style.display = "block";
+      $("accDesc").textContent = "Ya se envió la alerta al Excel de Administración. En cuanto asignen tu tienda y marquen OK, esta pantalla arrancará sola.";
+      $("accForm").style.display = "none";
+      $("accPendingActions").style.display = "block";
+
+      const pintarReloj = () => {
+        const rest = expTs - Date.now();
+        if (rest <= 0) {
+          detenerContadorAcceso();
+          evaluarAccesoEquipo();
+          return;
+        }
+        const mins = Math.floor(rest / 60000);
+        const secs = Math.floor((rest % 60000) / 1000);
+        $("accTimer").textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      };
+      detenerContadorAcceso();
+      pintarReloj();
+      state.countdownTimer = setInterval(pintarReloj, 1000);
+      return;
+    }
+
+    // CASO 4: EXPIRADO (>30 MIN SIN RESPUESTA)
+    if (estEq === "EXPIRADO" || (tienePendiente && expTs > 0 && expTs <= now)) {
+      detenerContadorAcceso();
+      $("accBadge").className = "auth-badge badge-err";
+      $("accBadge").textContent = "⛔ PLAZO DE 30 MINUTOS VENCIDO";
+      $("accTitle").textContent = "Solicitud anulada automáticamente";
+      $("accTimer").style.display = "none";
+      $("accDesc").textContent = "Pasaron 30 minutos sin aprobación del administrador. Si necesitas activar esta TV ahora, envía una nueva solicitud:";
+      $("inpEquipoNombre").value = localStorage.getItem(LS.NOMBRE) || (eq && eq.nombre) || "";
+      $("btnPedirAcceso").textContent = "🔄 Volver a solicitar acceso (30 min)";
+      $("accForm").style.display = "block";
+      $("accPendingActions").style.display = "none";
+      return;
+    }
+
+    // CASO 5: EQUIPO NUEVO (PRIMERA VEZ QUE ABRE EL ENLACE)
+    detenerContadorAcceso();
+    $("accBadge").className = "auth-badge badge-info";
+    $("accBadge").textContent = "🔐 EQUIPO NUEVO SIN AUTORIZAR";
+    $("accTitle").textContent = "Solicitar acceso para esta TV";
+    $("accTimer").style.display = "none";
+    $("accDesc").textContent = "No necesitas correo ni contraseña. Escribe el nombre de tu sede y pulsa el botón para avisar al administrador (plazo de 30 minutos):";
+    $("inpEquipoNombre").value = localStorage.getItem(LS.NOMBRE) || "";
+    $("btnPedirAcceso").textContent = "📨 Solicitar autorización (30 min)";
+    $("accForm").style.display = "block";
+    $("accPendingActions").style.display = "none";
+  }
+
+  $("btnPedirAcceso").addEventListener("click", async () => {
+    const nombre = $("inpEquipoNombre").value.trim();
+    $("accErr").classList.remove("show");
+    if (nombre.length < 3) {
+      $("accErr").textContent = "Escribe un nombre claro (ej. TV Tienda Miraflores).";
+      $("accErr").classList.add("show");
+      return;
+    }
+    activarWakeLock();
+    localStorage.setItem(LS.NOMBRE, nombre);
+    const ahora = Date.now();
+    const expiraTs = ahora + MINUTOS_PLAZO * 60000;
+    const payload = {
+      uid: state.uid,
+      codigoCorto: state.codigoCorto,
+      tipo: "TV",
+      nombre,
+      creadoTs: ahora,
+      expiraTs
+    };
+    try {
+      await db.ref(`qtc_turnos/solicitudes/${state.uid}`).set(payload);
+      notificarWebApp(payload);
+    } catch (err) {
+      $("accErr").textContent = "No se pudo enviar la solicitud: " + err.message;
+      $("accErr").classList.add("show");
+    }
+  });
+
+  $("btnReenviarAlerta").addEventListener("click", () => {
+    notificarWebApp({ uid: state.uid, codigoCorto: state.codigoCorto, tipo: "TV" });
+    $("btnReenviarAlerta").textContent = "✅ Alerta reenviada";
+    setTimeout(() => { $("btnReenviarAlerta").textContent = "🔔 Reenviar alerta al administrador"; }, 3000);
+  });
+
+  // ============================================================
+  // 4) FECHA/HORA LIMA (CADA 15s) Y CLIMA
   // ============================================================
   function getLimaInfo() {
     const now = new Date(), parts = {};
@@ -777,7 +963,8 @@
 
   function iconoClima(code) { if (code === 0) return "☀️"; if (code <= 3) return "⛅"; if (code <= 48) return "🌫️"; if (code <= 67) return "🌧️"; if (code <= 82) return "🌦️"; return "⛈️"; }
   async function actualizarClima() {
-    const grp = getGrupoActivo(), prov = (grp && grp.provinciaClima) || CFG.provinciasPeru[0]; if (!prov) return;
+    const prov = (state.grupoData && state.grupoData.provinciaClima) || (CFG.provinciasPeru && CFG.provinciasPeru[0]);
+    if (!prov) return;
     const cacheKey = "qtc_clima_" + prov.id;
     try {
       const cached = JSON.parse(localStorage.getItem(cacheKey) || "null");
@@ -799,7 +986,7 @@
   }
 
   // ============================================================
-  // 4) AUDIO TIMBRE + VOZ EN ESPAÑOL
+  // 5) AUDIO TIMBRE + VOZ EN ESPAÑOL
   // ============================================================
   function inicializarAudioContext() {
     try {
@@ -877,7 +1064,6 @@
     } catch (_) {}
   }
 
-  // Destello liviano de 4 pasos sin sombras pesadas ni animaciones infinitas
   function dispararAlertaLlamado(ticket) {
     const hero = $("heroPanel");
     if (state.flashTimer) clearInterval(state.flashTimer);
@@ -898,17 +1084,10 @@
   }
 
   // ============================================================
-  // 5) GRUPOS, AVISOS Y RENDERIZADO TV LIVIANO
+  // 6) AVISOS Y RENDERIZADO LIVIANO DE LA TIENDA ASIGNADA
   // ============================================================
-  function getGrupoActivo() {
-    if (state.grupoActivoId && state.grupos[state.grupoActivoId]) return state.grupos[state.grupoActivoId];
-    const keys = Object.keys(state.grupos);
-    if (keys.length) { state.grupoActivoId = keys[0]; localStorage.setItem(LS.GRUPO, state.grupoActivoId); return state.grupos[state.grupoActivoId]; }
-    return null;
-  }
-
   function renderBannerAvisos() {
-    const grp = getGrupoActivo(), bar = $("noticeBar");
+    const grp = state.grupoData, bar = $("noticeBar");
     if (!grp || !grp.avisos) { bar.classList.remove("show"); return; }
     const hoy = getLimaInfo().fechaISO, msgs = [];
     const gen = grp.avisos.mensajeGeneral;
@@ -923,14 +1102,16 @@
   }
 
   function actualizarCabecera() {
-    const grp = getGrupoActivo(), lima = getLimaInfo();
-    $("hdrGrupo").textContent = grp ? grp.nombre : "Sala de Espera QTC (Sin grupo)";
+    const lima = getLimaInfo();
+    $("hdrGrupo").textContent = (state.grupoData && state.grupoData.nombre) || (state.equipoData && state.equipoData.grupoNombre) || "Sala de Espera QTC";
     $("hdrFecha").textContent = lima.fechaBonita;
     $("clockLima").textContent = lima.horaTexto;
     renderBannerAvisos();
     actualizarClima();
     renderPantallaTV(false);
-    if (state.grupoActivoId && state.fechaEscuchada && state.fechaEscuchada !== lima.fechaISO) conectarColaDelDia();
+    if (state.autorizado && state.grupoActivoId && state.fechaEscuchada && state.fechaEscuchada !== lima.fechaISO) {
+      conectarColaDelDia();
+    }
   }
 
   function estaPausado(t) {
@@ -951,7 +1132,6 @@
       .filter(t => t && t.estado === "ausente" && (ahora - (t.ausenteTs || t.llamadoTs || t.creadoTs || ahora)) < limiteMs)
       .sort((a, b) => (b.ausenteTs || 0) - (a.ausenteTs || 0));
 
-    // Evitar repintado innecesario del DOM si nada cambió
     const domSig = JSON.stringify({
       s: state.slots,
       l: llamando.map(t => [t.id, t.codigo, t.puestoAsignado, t.llamadoTs, t.rellamarSeq]),
@@ -961,7 +1141,6 @@
     if (!forzar && domSig === state.lastDomSig) return;
     state.lastDomSig = domSig;
 
-    // Protagonista (privacidad total: SOLO código y ventanilla)
     const hero = $("heroPanel");
     if (llamando.length > 0) {
       const actual = llamando[0];
@@ -987,7 +1166,6 @@
     }
     state.primeraCargaCola = false;
 
-    // Tarjetas laterales: SOLO otros puestos activos atendiendo ahora
     const laterales = llamando.slice(1, 1 + state.slots);
     const grid = $("cardsGrid"); grid.innerHTML = "";
     for (let i = 0; i < state.slots; i++) {
@@ -1000,14 +1178,12 @@
       grid.appendChild(div);
     }
 
-    // Franja Ausentes
     const absStrip = $("absentStrip");
     if (ausentes.length > 0) {
       absStrip.classList.add("show");
       $("absentPills").innerHTML = ausentes.map(t => `<span class="absent-pill">${t.codigo}</span>`).join("");
     } else absStrip.classList.remove("show");
 
-    // Franja En Espera
     $("waitCount").textContent = String(esperaActivos.length);
     const pills = $("waitPills");
     const todosEspera = [...esperaActivos, ...esperaPausados];
@@ -1024,7 +1200,7 @@
   function conectarColaDelDia() {
     if (state.ticketsRef) { state.ticketsRef.off(); state.ticketsRef = null; }
     if (state.pubRef) { state.pubRef.off(); state.pubRef = null; }
-    if (!getGrupoActivo()) return;
+    if (!state.autorizado || !state.grupoActivoId) return;
     const hoy = getLimaInfo().fechaISO;
     state.fechaEscuchada = hoy; state.primeraCargaCola = true;
     state.ticketsMap = {}; state.pubTicketsMap = {}; state.lastDomSig = "";
@@ -1037,7 +1213,7 @@
   }
 
   // ============================================================
-  // 6) CANDADO SIGILOSO, PANTALLA COMPLETA Y ADMIN
+  // 7) CANDADO SIGILOSO, PANTALLA COMPLETA Y AJUSTES LOCALES
   // ============================================================
   let lockTimer = null, lockStart = 0, lockTriggered = false;
   const lockBtn = $("lockBtn");
@@ -1099,7 +1275,7 @@
   }
   function verificarGuardFullscreen() {
     const enFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-    const open = $("modalAdmin").classList.contains("show") || $("modalLogin").classList.contains("show") || $("modalPixels").classList.contains("show");
+    const open = $("modalAdmin").classList.contains("show") || $("modalAcceso").classList.contains("show") || $("modalPixels").classList.contains("show");
     if (state.locked && !enFs && !open && state._fsWasActive) $("fsGuard").classList.add("show");
     else $("fsGuard").classList.remove("show");
     if (enFs) state._fsWasActive = true;
@@ -1119,18 +1295,12 @@
   });
 
   function abrirAdmin() {
-    poblarSelectGrupos(); poblarSelectVoces(); aplicarEscalaTV(); aplicarEstadoBloqueo();
+    poblarSelectVoces(); aplicarEscalaTV(); aplicarEstadoBloqueo();
     $("modalAdmin").classList.add("show"); $("fsGuard").classList.remove("show");
-  }
-  function poblarSelectGrupos() {
-    const keys = Object.keys(state.grupos);
-    $("selGrupoLocal").innerHTML = keys.length ? keys.map(k => `<option value="${k}">${state.grupos[k].nombre || k}</option>`).join("") : `<option value="">-- Crea un Grupo primero --</option>`;
-    if (state.grupoActivoId && state.grupos[state.grupoActivoId]) $("selGrupoLocal").value = state.grupoActivoId;
   }
   $("btnCloseAdmin").addEventListener("click", () => { $("modalAdmin").classList.remove("show"); verificarGuardFullscreen(); });
   $("btnExpandir").addEventListener("click", entrarFullscreen);
   $("btnToggleLock").addEventListener("click", () => { state.locked = !state.locked; aplicarEstadoBloqueo(); });
-  $("selGrupoLocal").addEventListener("change", e => { state.grupoActivoId = e.target.value; localStorage.setItem(LS.GRUPO, state.grupoActivoId); actualizarCabecera(); conectarColaDelDia(); });
   $("selSlots").addEventListener("change", e => { state.slots = Number(e.target.value) === 6 ? 6 : 4; localStorage.setItem(LS.SLOTS, String(state.slots)); aplicarEscalaTV(); renderPantallaTV(true); });
   $("inpAusenteMin").addEventListener("change", e => { state.ausenteMin = Math.max(5, Math.min(240, Number(e.target.value) || 60)); localStorage.setItem(LS.AUSENTE_MIN, String(state.ausenteMin)); renderPantallaTV(true); });
   $("selTema").addEventListener("change", e => { state.theme = e.target.value; localStorage.setItem(LS.THEME, state.theme); aplicarEscalaTV(); });
@@ -1142,7 +1312,7 @@
   $("btnSavePin").addEventListener("click", () => {
     const np = $("inpNewPin").value.replace(/\D+/g, "");
     if (np.length < 4) { alert("El PIN debe tener al menos 4 números."); return; }
-    localStorage.setItem(LS.PIN, np); $("inpNewPin").value = ""; alert("PIN actualizado solo para esta TV.");
+    localStorage.setItem(LS.PIN, np); $("inpNewPin").value = ""; alert("PIN local actualizado solo para esta TV.");
   });
   $("btnTestCall").addEventListener("click", () => {
     $("modalAdmin").classList.remove("show"); inicializarAudioContext(); activarWakeLock();
@@ -1151,45 +1321,42 @@
     setTimeout(() => { state.demoTicket = null; renderPantallaTV(true); }, 8000);
   });
 
-  async function procesarActivacionUrl() {
-    const params = new URLSearchParams(location.search);
-    if (params.get("grupo")) { state.grupoActivoId = params.get("grupo"); localStorage.setItem(LS.GRUPO, state.grupoActivoId); }
-    if (location.hash && location.hash.startsWith("#activate=")) {
-      try {
-        const obj = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice("#activate=".length)))));
-        history.replaceState(null, "", location.pathname + location.search);
-        if (obj.g) { state.grupoActivoId = obj.g; localStorage.setItem(LS.GRUPO, obj.g); }
-        if (obj.e && obj.p) { await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); await auth.signInWithEmailAndPassword(obj.e, obj.p); }
-      } catch (_) {}
-    }
-  }
+  // ============================================================
+  // 8) ARRANQUE ANÓNIMO AUTOMÁTICO (SIN CORREO NI CONTRASEÑA)
+  // ============================================================
+  let listenersEquipoIniciados = false;
+  function iniciarControlEquipo(uid) {
+    if (listenersEquipoIniciados) return;
+    listenersEquipoIniciados = true;
+    state.uid = uid;
+    state.codigoCorto = uid.slice(0, 6).toUpperCase();
 
-  $("btnDoLogin").addEventListener("click", async () => {
-    const email = $("loginEmail").value.trim(), pass = $("loginPass").value; $("loginErr").classList.remove("show");
-    activarWakeLock();
-    try { await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); await auth.signInWithEmailAndPassword(email, pass); $("modalLogin").classList.remove("show"); }
-    catch (err) { $("loginErr").textContent = "Error: " + err.message; $("loginErr").classList.add("show"); }
-  });
-  $("btnLogout").addEventListener("click", async () => { if (!confirm("¿Cerrar sesión en esta TV?")) return; await auth.signOut(); $("modalAdmin").classList.remove("show"); });
-
-  let listenersIniciados = false;
-  function iniciarListeners() {
-    if (listenersIniciados) return;
-    listenersIniciados = true;
-    db.ref("qtc_turnos/grupos").on("value", snap => {
-      state.grupos = snap.val() || {}; poblarSelectGrupos();
-      const prevGrp = state.grupoActivoId; getGrupoActivo(); actualizarCabecera();
-      if (!state.ticketsRef || prevGrp !== state.grupoActivoId) conectarColaDelDia();
+    db.ref(`qtc_turnos/equipos/${uid}`).on("value", snap => {
+      state.equipoData = snap.val() || null;
+      evaluarAccesoEquipo();
+    });
+    db.ref(`qtc_turnos/solicitudes/${uid}`).on("value", snap => {
+      state.solicitudData = snap.val() || null;
+      evaluarAccesoEquipo();
     });
   }
 
   aplicarEscalaTV(); aplicarEstadoBloqueo(); actualizarCabecera(); inicializarAudioContext(); actualizarBotonWake();
   setInterval(actualizarCabecera, 15000);
   poblarSelectVoces();
-  procesarActivacionUrl().then(() => {
+
+  auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {}).finally(() => {
     auth.onAuthStateChanged(user => {
-      if (user) { $("modalLogin").classList.remove("show"); iniciarListeners(); }
-      else $("modalLogin").classList.add("show");
+      if (user) {
+        iniciarControlEquipo(user.uid);
+      } else {
+        auth.signInAnonymously().catch(err => {
+          $("accBadge").className = "auth-badge badge-err";
+          $("accBadge").textContent = "ERROR DE CONEXIÓN";
+          $("accTitle").textContent = "Activa 'Anónimo' en Firebase";
+          $("accDesc").textContent = err.message;
+        });
+      }
     });
   });
 })();
