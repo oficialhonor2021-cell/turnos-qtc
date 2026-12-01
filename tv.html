@@ -92,7 +92,7 @@
 
     .app { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; background: var(--bg); }
 
-    /* BARRA SUPERIOR PLANA (0 BLUR, ULTRA FLUIDA) */
+    /* BARRA SUPERIOR PLANA */
     .topbar {
       display: flex; align-items: center; justify-content: space-between;
       padding: 12px 24px; background: var(--topbar-bg);
@@ -156,10 +156,16 @@
     body.theme-day .notice-bar { color: #7c2d12; background: #ffedd5; }
     .notice-bar.show { display: block; }
 
-    /* CUERPO PRINCIPAL TV */
+    /* CUERPO PRINCIPAL TV DINÁMICO */
     .tv-main {
       flex: 1; min-height: 0; display: grid;
       grid-template-columns: 56% 1fr; gap: 20px; padding: 18px 24px 14px;
+    }
+    .tv-main.single-col {
+      grid-template-columns: 1fr;
+    }
+    .tv-main.single-col .side-panel {
+      display: none;
     }
 
     .hero-panel {
@@ -188,8 +194,10 @@
       font-size: 195px; font-weight: 800; line-height: 0.95; letter-spacing: 4px;
       color: #34d399;
     }
+    .tv-main.single-col .hero-code { font-size: 240px; }
     body.theme-day .hero-code { color: #047857; }
-    .hero-panel.idle .hero-code { font-size: 72px; color: var(--qtc-gold); letter-spacing: 1px; }
+    .hero-panel.idle .hero-code { font-size: 76px; color: var(--qtc-gold); letter-spacing: 1px; }
+    .tv-main.single-col .hero-panel.idle .hero-code { font-size: 96px; }
     body.theme-day .hero-panel.idle .hero-code { color: var(--qtc-purple); }
 
     .hero-hint { margin-top: 12px; font-size: 26px; font-weight: 700; color: var(--text-soft); }
@@ -202,31 +210,30 @@
     }
     .hero-panel.idle .hero-puesto-banner { background: var(--qtc-purple); font-size: 28px; }
 
-    /* PANEL LATERAL: SOLO PUESTOS EN ATENCIÓN AHORA */
+    /* PANEL LATERAL DINÁMICO: SOLO PUESTOS ACTIVOS */
     .side-panel { display: flex; flex-direction: column; min-height: 0; gap: 12px; }
     .side-header { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; flex-shrink: 0; }
     .side-title { font-size: 19px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
 
-    .cards-grid { flex: 1; min-height: 0; display: grid; gap: 12px; grid-template-columns: 1fr; grid-template-rows: repeat(4, 1fr); }
-    .cards-grid.slots-6 { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 1fr); }
+    .cards-grid { flex: 1; min-height: 0; display: grid; gap: 14px; grid-template-columns: 1fr; }
+    .cards-grid.slots-6 { grid-template-columns: repeat(2, 1fr); }
 
     .call-card {
       background: var(--card-bg); border: 2px solid var(--border); border-radius: 18px;
-      padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
       overflow: hidden; position: relative;
     }
     .call-card.active-call { border-color: var(--qtc-emerald); border-left: 8px solid var(--qtc-emerald); }
-    .call-card.empty-slot { opacity: 0.45; border-style: dashed; justify-content: center; font-size: 17px; font-weight: 700; color: var(--muted); }
     .cc-left { display: flex; flex-direction: column; min-width: 0; }
-    .cc-code { font-family: "JetBrains Mono", monospace; font-size: 48px; font-weight: 800; line-height: 1; color: var(--text); }
-    .cards-grid.slots-6 .cc-code { font-size: 36px; }
-    .cc-type { font-size: 13px; font-weight: 800; color: var(--qtc-emerald); margin-top: 4px; text-transform: uppercase; }
+    .cc-code { font-family: "JetBrains Mono", monospace; font-size: 54px; font-weight: 800; line-height: 1; color: var(--text); }
+    .cards-grid.slots-6 .cc-code { font-size: 38px; }
+    .cc-type { font-size: 14px; font-weight: 800; color: var(--qtc-emerald); margin-top: 6px; text-transform: uppercase; }
     .cc-puesto {
       background: var(--surface-2); border: 1.5px solid var(--qtc-gold);
-      border-radius: 12px; padding: 10px 16px; text-align: right; flex-shrink: 0;
+      border-radius: 12px; padding: 12px 18px; text-align: right; flex-shrink: 0;
     }
     body.theme-day .cc-puesto { background: #ffedd5; border-color: var(--qtc-orange); }
-    .cc-puesto-val { font-size: 26px; font-weight: 900; color: var(--text); line-height: 1.1; }
+    .cc-puesto-val { font-size: 28px; font-weight: 900; color: var(--text); line-height: 1.1; }
     .cards-grid.slots-6 .cc-puesto-val { font-size: 20px; }
 
     /* FRANJA AUSENTES */
@@ -275,19 +282,19 @@
     body.compact-stage .tv-main { padding: 10px 12px; gap: 12px; }
     body.compact-stage .hero-panel { padding: 14px; border-radius: 18px; }
     body.compact-stage .hero-top-label { font-size: 13px; padding: 5px 12px; }
-    body.compact-stage .hero-code { font-size: 88px; }
-    body.compact-stage .hero-panel.idle .hero-code { font-size: 38px; }
+    body.compact-stage .hero-code { font-size: 92px; }
+    body.compact-stage .tv-main.single-col .hero-code { font-size: 120px; }
+    body.compact-stage .hero-panel.idle .hero-code { font-size: 42px; }
     body.compact-stage .hero-hint { font-size: 14px; }
     body.compact-stage .hero-puesto-banner { font-size: 24px; padding: 10px 14px; border-radius: 14px; }
-    body.compact-stage .cc-code { font-size: 26px; }
+    body.compact-stage .cc-code { font-size: 28px; }
     body.compact-stage .cc-puesto-val { font-size: 15px; }
     body.compact-stage .wait-pill { font-size: 14px; padding: 4px 10px; }
 
     body.is-vertical .tv-main { grid-template-columns: 1fr; grid-template-rows: 46% 1fr; gap: 14px; padding: 14px 16px; }
+    body.is-vertical .tv-main.single-col { grid-template-rows: 1fr; }
     body.is-vertical .hero-code { font-size: 120px; }
     body.is-vertical .hero-puesto-banner { font-size: 34px; padding: 14px 18px; }
-    body.is-vertical .cards-grid { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); }
-    body.is-vertical .cards-grid.slots-6 { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 1fr); }
 
     /* OVERLAYS PLANOS SIN BLUR (FUERA DE #tvStage) */
     .overlay {
@@ -318,20 +325,13 @@
       font-size: 26px; font-weight: 800; letter-spacing: 3px;
       padding: 8px 18px; border-radius: 12px; margin: 6px 0 10px;
     }
-    .auth-timer {
-      font-family: "JetBrains Mono", monospace; font-size: 38px; font-weight: 800;
-      color: #fbbf24; margin: 6px 0;
-    }
-    .auth-badge {
-      display: inline-block; padding: 5px 12px; border-radius: 999px;
-      font-size: 12.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;
-      margin-bottom: 8px;
-    }
+    .auth-timer { font-family: "JetBrains Mono", monospace; font-size: 38px; font-weight: 800; color: #fbbf24; margin: 6px 0; }
+    .auth-badge { display: inline-block; padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
     .badge-wait { background: rgba(245, 158, 11, 0.22); color: #fbbf24; border: 1px solid #f59e0b; }
     .badge-err  { background: rgba(239, 68, 68, 0.22); color: #fca5a5; border: 1px solid #ef4444; }
     .badge-info { background: rgba(139, 47, 201, 0.25); color: #d8b4fe; border: 1px solid #a855f7; }
 
-    /* MODAL COMPACTO DE PÍXELES PARA CONTROL REMOTO (3x2, <=255px SIN SCROLL) */
+    /* MODAL COMPACTO DE PÍXELES PARA CONTROL REMOTO */
     .px-modal {
       background: var(--modal-bg); color: var(--text); border: 2px solid var(--qtc-gold);
       border-radius: 16px; width: 94%; max-width: 560px; max-height: 255px;
@@ -440,7 +440,7 @@
 
     <div class="notice-bar" id="noticeBar"></div>
 
-    <main class="tv-main">
+    <main class="tv-main single-col" id="tvMain">
       <!-- ZONA PROTAGONISTA: SOLO CÓDIGO Y VENTANILLA -->
       <section class="hero-panel idle" id="heroPanel">
         <div class="hero-top-label" id="heroLabel">⚡ SALA DE ATENCIÓN EN LÍNEA</div>
@@ -451,11 +451,11 @@
         <div class="hero-puesto-banner" id="heroPuesto">Esperando próximo llamado...</div>
       </section>
 
-      <!-- DERECHA: SOLO PUESTOS ATENDIENDO AHORA -->
+      <!-- DERECHA: APARECE AUTOMÁTICAMENTE SOLO CUANDO HAY 2 O MÁS VENTANILLAS ATENDIENDO -->
       <section class="side-panel">
         <div class="side-header">
           <div class="side-title">🟢 En atención ahora</div>
-          <div class="muted" id="sideCountLabel">4 espacios</div>
+          <div class="muted" id="sideCountLabel">0 activas</div>
         </div>
         <div class="cards-grid" id="cardsGrid"></div>
       </section>
@@ -507,7 +507,7 @@
   </div>
 </div>
 
-<!-- MODAL COMPACTO DE PÍXELES Y OVERSCAN PARA CONTROL REMOTO (3x2, SIN SCROLL) -->
+<!-- MODAL COMPACTO DE PÍXELES Y OVERSCAN PARA CONTROL REMOTO -->
 <div class="overlay" id="modalPixels">
   <div class="px-modal">
     <div class="px-head">
@@ -573,7 +573,7 @@
   </div>
 </div>
 
-<!-- AJUSTES LOCALES TV (GRUPO BLOQUEADO DESDE GOOGLE SHEETS) -->
+<!-- AJUSTES LOCALES TV -->
 <div class="overlay" id="modalAdmin">
   <div class="modal">
     <div class="modal-head"><h2>⚙️ Ajustes Locales de esta TV</h2><button class="btn btn-ghost" id="btnCloseAdmin" style="padding:6px 12px;">✕ Cerrar</button></div>
@@ -586,7 +586,7 @@
             <div class="readonly-box" id="lblGrupoFijo">Sin asignar</div>
             <span class="muted">Código de esta TV: <strong class="mono" id="lblCodigoTvAdmin">---</strong></span>
           </div>
-          <div class="field"><label>Espacios laterales de atención</label><select id="selSlots"><option value="4">4 tarjetas (1 columna grande)</option><option value="6">6 tarjetas (2 columnas)</option></select></div>
+          <div class="field"><label>Máximo de ventanillas laterales</label><select id="selSlots"><option value="4">Hasta 4 tarjetas (dinámico)</option><option value="6">Hasta 6 tarjetas (dinámico)</option></select></div>
           <div class="field"><label>Tiempo visible de Ausentes (minutos)</label><input type="number" id="inpAusenteMin" min="5" max="240" value="60" /></div>
           <div class="field"><label>Tema visual (Día / Noche)</label><select id="selTema"><option value="night">🌙 Modo Noche</option><option value="day">☀️ Modo Día</option></select></div>
           <div class="field"><label>Orientación</label><select id="selOrientacion"><option value="auto">📐 Automático (Horizontal TV)</option><option value="vertical">📱 Vertical</option><option value="rot90">↻ Girar 90° Derecha</option><option value="rot270">↺ Girar 90° Izquierda</option></select></div>
@@ -598,12 +598,12 @@
         </div>
 
         <div class="card-box">
-          <h3 style="margin:0 0 10px; font-size:15px;">🔊 Timbre, Voz y PIN Local</h3>
-          <div class="field"><label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" id="chkTimbre" style="width:17px; height:17px;" /> Activar timbre electrónico (ding-dong)</label></div>
-          <div class="field"><label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" id="chkVoz" style="width:17px; height:17px;" /> Activar anuncio por voz en español</label></div>
+          <h3 style="margin:0 0 10px; font-size:15px;">🔊 Timbre Banco, Voz y PIN Local</h3>
+          <div class="field"><label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" id="chkTimbre" style="width:17px; height:17px;" /> Activar timbre tipo banco (ding-dong-ding)</label></div>
+          <div class="field"><label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" id="chkVoz" style="width:17px; height:17px;" /> Activar voz en español (si la TV lo soporta)</label></div>
           <div class="field"><label>Volumen (<span id="lblVol">90%</span>)</label><input type="range" id="rngVol" min="0.1" max="1" step="0.1" value="0.9" /></div>
           <div class="field"><label>Voz del sistema (opcional)</label><select id="selVoz"><option value="">Automática (mejor español)</option></select></div>
-          <div style="margin-bottom:10px;"><button class="btn btn-success" id="btnTestCall">🔔 Simular llamado en pantalla</button></div>
+          <div style="margin-bottom:10px;"><button class="btn btn-success" id="btnTestCall">🔔 Probar timbre y llamado</button></div>
           <hr style="border-color:var(--border); margin:10px 0;" />
           <div class="field"><label>Cambiar PIN local de esta TV (solo números)</label><input type="password" inputmode="numeric" id="inpNewPin" placeholder="Ej. 2222" /></div>
           <button class="btn btn-primary btn-block" id="btnSavePin">💾 Guardar PIN local</button>
@@ -625,7 +625,6 @@
     PX_WIDTH: "qtc_tv_px_width", OVERSCAN: "qtc_tv_overscan"
   };
 
-  // Instancia nombrada para no interferir con Admin ni Kiosco si corren en el mismo navegador
   const tvApp = firebase.apps.find(a => a.name === "qtc_tv_device") || firebase.initializeApp(CFG.firebase, "qtc_tv_device");
   const auth = tvApp.auth();
   const db   = tvApp.database();
@@ -714,8 +713,6 @@
       }
     }
 
-    $("cardsGrid").classList.toggle("slots-6", state.slots === 6);
-    $("sideCountLabel").textContent = `${state.slots} espacios`;
     $("lblOverscan").textContent = `${state.overscan} px`;
     $("pxCurrentInfo").textContent = state.pxWidth > 0
       ? `${state.pxWidth}px · pantalla ${window.innerWidth}×${window.innerHeight}`
@@ -817,7 +814,6 @@
     $("accHdrCode").textContent = state.codigoCorto || "---";
     $("lblCodigoTvAdmin").textContent = state.codigoCorto || "---";
 
-    // CASO 1: APROBADO CON TIENDA ASIGNADA
     if (estEq === "OK" && eq.grupoId) {
       detenerContadorAcceso();
       $("modalAcceso").classList.remove("show");
@@ -826,14 +822,12 @@
       return;
     }
 
-    // Si dejó de estar en OK (ej. bloqueado en vivo desde Google Sheets) -> cortar pantalla
     desconectarDatosTienda();
     $("modalAcceso").classList.add("show");
     $("accCodePill").style.display = "inline-block";
     $("accCodePill").textContent = state.codigoCorto;
     $("accErr").classList.remove("show");
 
-    // CASO 2: BLOQUEADO DEFINITIVAMENTE POR ADMIN
     if (estEq === "BLOQUEADO") {
       detenerContadorAcceso();
       $("accBadge").className = "auth-badge badge-err";
@@ -846,11 +840,9 @@
       return;
     }
 
-    // Determinar si hay una solicitud activa vigente dentro de los 30 minutos
     const expTs = Math.max(Number(sol && sol.expiraTs) || 0, (estEq === "PENDIENTE" ? (Number(eq && eq.expiraTs) || 0) : 0));
     const tienePendiente = Boolean((sol && sol.expiraTs) || estEq === "PENDIENTE");
 
-    // CASO 3: PENDIENTE Y DENTRO DE LOS 30 MINUTOS
     if (tienePendiente && expTs > now) {
       const nomMostrar = (sol && sol.nombre) || (eq && eq.nombre) || localStorage.getItem(LS.NOMBRE) || "Pantalla TV";
       $("accBadge").className = "auth-badge badge-wait";
@@ -863,22 +855,16 @@
 
       const pintarReloj = () => {
         const rest = expTs - Date.now();
-        if (rest <= 0) {
-          detenerContadorAcceso();
-          evaluarAccesoEquipo();
-          return;
-        }
+        if (rest <= 0) { detenerContadorAcceso(); evaluarAccesoEquipo(); return; }
         const mins = Math.floor(rest / 60000);
         const secs = Math.floor((rest % 60000) / 1000);
         $("accTimer").textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
       };
-      detenerContadorAcceso();
-      pintarReloj();
+      detenerContadorAcceso(); pintarReloj();
       state.countdownTimer = setInterval(pintarReloj, 1000);
       return;
     }
 
-    // CASO 4: EXPIRADO (>30 MIN SIN RESPUESTA)
     if (estEq === "EXPIRADO" || (tienePendiente && expTs > 0 && expTs <= now)) {
       detenerContadorAcceso();
       $("accBadge").className = "auth-badge badge-err";
@@ -893,7 +879,6 @@
       return;
     }
 
-    // CASO 5: EQUIPO NUEVO (PRIMERA VEZ QUE ABRE EL ENLACE)
     detenerContadorAcceso();
     $("accBadge").className = "auth-badge badge-info";
     $("accBadge").textContent = "🔐 EQUIPO NUEVO SIN AUTORIZAR";
@@ -916,16 +901,8 @@
     }
     activarWakeLock();
     localStorage.setItem(LS.NOMBRE, nombre);
-    const ahora = Date.now();
-    const expiraTs = ahora + MINUTOS_PLAZO * 60000;
-    const payload = {
-      uid: state.uid,
-      codigoCorto: state.codigoCorto,
-      tipo: "TV",
-      nombre,
-      creadoTs: ahora,
-      expiraTs
-    };
+    const ahora = Date.now(), expiraTs = ahora + MINUTOS_PLAZO * 60000;
+    const payload = { uid: state.uid, codigoCorto: state.codigoCorto, tipo: "TV", nombre, creadoTs: ahora, expiraTs };
     try {
       await db.ref(`qtc_turnos/solicitudes/${state.uid}`).set(payload);
       notificarWebApp(payload);
@@ -986,7 +963,7 @@
   }
 
   // ============================================================
-  // 5) AUDIO TIMBRE + VOZ EN ESPAÑOL
+  // 5) TIMBRE PROFESIONAL TIPO BANCO / AEROPUERTO + VOZ OPCIONAL
   // ============================================================
   function inicializarAudioContext() {
     try {
@@ -1015,15 +992,26 @@
     if (!state.timbreOn) return;
     inicializarAudioContext();
     if (!state.audioCtx || state.audioCtx.state !== "running") return;
-    const ctx = state.audioCtx, now = ctx.currentTime, vol = Math.max(0.05, Math.min(1, state.volumen));
-    [{ freq: 659.25, start: 0.00, dur: 0.36 }, { freq: 523.25, start: 0.24, dur: 0.58 }].forEach(n => {
-      const osc = ctx.createOscillator(), gain = ctx.createGain();
-      osc.type = "sine"; osc.frequency.setValueAtTime(n.freq, now + n.start);
-      gain.gain.setValueAtTime(0.001, now + n.start);
-      gain.gain.exponentialRampToValueAtTime(0.45 * vol, now + n.start + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + n.start + n.dur);
-      osc.connect(gain); gain.connect(ctx.destination);
-      osc.start(now + n.start); osc.stop(now + n.start + n.dur + 0.05);
+    const ctx = state.audioCtx, now = ctx.currentTime, vol = Math.max(0.1, Math.min(1, state.volumen));
+
+    // Acorde cálido de 3 tonos tipo banco/aeropuerto (Mi5 -> Do#5 -> La5) con armónico suave
+    const notas = [
+      { freq: 659.25, start: 0.00, dur: 0.48 },
+      { freq: 554.37, start: 0.24, dur: 0.52 },
+      { freq: 880.00, start: 0.50, dur: 0.90 }
+    ];
+    notas.forEach(n => {
+      [1, 2].forEach((mult, idx) => {
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = idx === 0 ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(n.freq * mult, now + n.start);
+        const pico = (idx === 0 ? 0.52 : 0.16) * vol;
+        gain.gain.setValueAtTime(0.0001, now + n.start);
+        gain.gain.exponentialRampToValueAtTime(pico, now + n.start + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + n.start + n.dur);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(now + n.start); osc.stop(now + n.start + n.dur + 0.05);
+      });
     });
   }
 
@@ -1060,7 +1048,7 @@
       const voz = elegirMejorVoz();
       if (voz) { u.voice = voz; u.lang = voz.lang; } else u.lang = "es-PE";
       u.rate = 0.94; u.pitch = 1.0; u.volume = Math.max(0.1, Math.min(1, state.volumen));
-      setTimeout(() => window.speechSynthesis.speak(u), state.timbreOn ? 550 : 0);
+      setTimeout(() => window.speechSynthesis.speak(u), state.timbreOn ? 950 : 0);
     } catch (_) {}
   }
 
@@ -1084,7 +1072,7 @@
   }
 
   // ============================================================
-  // 6) AVISOS Y RENDERIZADO LIVIANO DE LA TIENDA ASIGNADA
+  // 6) AVISOS Y RENDERIZADO DINÁMICO DE LA TIENDA ASIGNADA
   // ============================================================
   function renderBannerAvisos() {
     const grp = state.grupoData, bar = $("noticeBar");
@@ -1141,6 +1129,7 @@
     if (!forzar && domSig === state.lastDomSig) return;
     state.lastDomSig = domSig;
 
+    // 1) Protagonista
     const hero = $("heroPanel");
     if (llamando.length > 0) {
       const actual = llamando[0];
@@ -1166,24 +1155,37 @@
     }
     state.primeraCargaCola = false;
 
+    // 2) Panel lateral 100% dinámico (sin cajas vacías "Ventanilla disponible")
     const laterales = llamando.slice(1, 1 + state.slots);
-    const grid = $("cardsGrid"); grid.innerHTML = "";
-    for (let i = 0; i < state.slots; i++) {
-      const t = laterales[i], div = document.createElement("div");
-      if (!t) { div.className = "call-card empty-slot"; div.textContent = "Ventanilla disponible"; }
-      else {
+    const tvMain = $("tvMain");
+    const grid = $("cardsGrid");
+
+    tvMain.classList.toggle("single-col", laterales.length === 0);
+    grid.innerHTML = "";
+
+    if (laterales.length > 0) {
+      const usarDosCols = laterales.length > 4;
+      grid.classList.toggle("slots-6", usarDosCols);
+      const filas = usarDosCols ? Math.ceil(laterales.length / 2) : laterales.length;
+      grid.style.gridTemplateRows = `repeat(${filas}, 1fr)`;
+      $("sideCountLabel").textContent = laterales.length === 1 ? "1 ventanilla adicional" : `${laterales.length} ventanillas activas`;
+
+      laterales.forEach(t => {
+        const div = document.createElement("div");
         div.className = "call-card active-call";
         div.innerHTML = `<div class="cc-left"><div class="cc-code">${t.codigo}</div><div class="cc-type">🟢 En atención · ${t.tipo === "I" ? "Ingreso" : "Retiro"}</div></div><div class="cc-puesto"><div class="cc-puesto-val">${t.puestoAsignado || "Recepción"}</div></div>`;
-      }
-      grid.appendChild(div);
+        grid.appendChild(div);
+      });
     }
 
+    // 3) Franja Ausentes
     const absStrip = $("absentStrip");
     if (ausentes.length > 0) {
       absStrip.classList.add("show");
       $("absentPills").innerHTML = ausentes.map(t => `<span class="absent-pill">${t.codigo}</span>`).join("");
     } else absStrip.classList.remove("show");
 
+    // 4) Franja En Espera
     $("waitCount").textContent = String(esperaActivos.length);
     const pills = $("waitPills");
     const todosEspera = [...esperaActivos, ...esperaPausados];
@@ -1322,7 +1324,7 @@
   });
 
   // ============================================================
-  // 8) ARRANQUE ANÓNIMO AUTOMÁTICO (SIN CORREO NI CONTRASEÑA)
+  // 8) ARRANQUE ANÓNIMO AUTOMÁTICO
   // ============================================================
   let listenersEquipoIniciados = false;
   function iniciarControlEquipo(uid) {
